@@ -5,14 +5,14 @@ import BrandLogo from './BrandLogo';
 
 const BREADCRUMB_MAP = [
   { prefix: '/dashboard', label: 'Dashboard' },
-  { prefix: '/tugas-baru', label: 'Tugas Baru' },
-  { prefix: '/sedang-divalidasi', label: 'Sedang Divalidasi' },
+  { prefix: '/tugas-baru', label: 'New Claims' },
+  { prefix: '/sedang-divalidasi', label: 'Under Validation' },
   { prefix: '/detail-claim', label: 'Detail Claim' },
-  { prefix: '/riwayat-validasi', label: 'Riwayat Validasi' },
-  { prefix: '/proses-kirim-spk', label: 'Proses Kirim SPK' },
-  { prefix: '/proses-cetak-spk', label: 'Proses Kirim SPK' },
+  { prefix: '/riwayat-validasi', label: 'Validation History' },
+  { prefix: '/proses-kirim-spk', label: 'SPK Submission' },
+  { prefix: '/proses-cetak-spk', label: 'SPK Submission' },
   { prefix: '/detail-spk', label: 'Detail SPK' },
-  { prefix: '/profil', label: 'Profil' },
+  { prefix: '/profil', label: 'Profile' },
 ];
 
 export default function PortalLayout() {
@@ -35,7 +35,7 @@ export default function PortalLayout() {
     },
     {
       key: 'new',
-      label: 'Tugas Baru',
+      label: 'New Claims',
       to: '/tugas-baru',
       active: pathname.startsWith('/tugas-baru'),
       icon: assets.navInbox,
@@ -44,7 +44,7 @@ export default function PortalLayout() {
     },
     {
       key: 'progress',
-      label: 'Sedang Divalidasi',
+      label: 'Under Validation',
       to: '/sedang-divalidasi',
       active:
         pathname.startsWith('/sedang-divalidasi') ||
@@ -54,7 +54,7 @@ export default function PortalLayout() {
     },
     {
       key: 'history',
-      label: 'Riwayat Validasi',
+      label: 'Validation History',
       to: '/riwayat-validasi',
       active: pathname.startsWith('/riwayat-validasi'),
       icon: assets.navHistory,
@@ -62,7 +62,7 @@ export default function PortalLayout() {
     },
     {
       key: 'print',
-      label: 'Proses Kirim SPK',
+      label: 'SPK Submission',
       to: '/proses-kirim-spk',
       active:
         pathname.startsWith('/proses-kirim-spk') ||
@@ -91,7 +91,7 @@ export default function PortalLayout() {
           {/* Workspace Nav */}
           <div className="px-[12px] pt-[26px]">
             <p className="px-[12px] pb-[11px] text-[10px] font-bold leading-[14px] tracking-[1.6px] text-[#64748b]">
-              RUANG KERJA
+              WORKSPACE
             </p>
             <nav className="flex flex-col gap-[6px]">
               {workspaceItems.map((item) => (
@@ -136,7 +136,7 @@ export default function PortalLayout() {
           {/* Account Nav */}
           <div className="px-[12px] pt-[21px]">
             <p className="px-[12px] pb-[10px] text-[10px] font-bold leading-[14px] tracking-[1.6px] text-[#64748b]">
-              AKUN
+              ACCOUNT
             </p>
             <nav className="flex flex-col gap-[6px]">
               <Link
@@ -153,7 +153,7 @@ export default function PortalLayout() {
                   className="size-[19px] shrink-0"
                 />
                 <span className="ml-[11px] text-[13px] leading-[18px]">
-                  Profil
+                  Profile
                 </span>
               </Link>
               <button
@@ -167,7 +167,7 @@ export default function PortalLayout() {
                   className="size-[19px] shrink-0"
                 />
                 <span className="ml-[11px] text-[13px] leading-[18px]">
-                  Keluar
+                  Logout
                 </span>
               </button>
             </nav>
@@ -196,7 +196,7 @@ export default function PortalLayout() {
         <header className="sticky top-0 z-20 flex h-[72px] shrink-0 items-center justify-between border-b border-[#e5ebf3] bg-white px-[32px] lg:px-[40px]">
           <div className="flex items-center gap-[10px]">
             <span className="text-[13px] font-medium leading-[18px] text-[#64748b]">
-              Ruang kerja
+              Workspace
             </span>
             <img
               alt=""
