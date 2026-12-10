@@ -173,21 +173,6 @@ export default function PortalLayout() {
             </nav>
           </div>
         </div>
-
-        {/* Bottom Portal Status */}
-        <div className="px-[20px] pb-[23px]">
-          <div className="flex h-[54px] items-start gap-[7px] rounded-[9px] bg-[#f5f7fb] px-[12px] pt-[10px]">
-            <span className="mt-[5px] size-[7px] shrink-0 rounded-full bg-[#22a46d]" />
-            <div className="flex flex-col">
-              <span className="text-[11px] font-semibold leading-[15px] text-[#111d32]">
-                Mode simulasi
-              </span>
-              <span className="mt-[3px] text-[10px] font-normal leading-[14px] text-[#64748b]">
-                NARAMOB · Workspace
-              </span>
-            </div>
-          </div>
-        </div>
       </aside>
 
       {/* Main Column */}

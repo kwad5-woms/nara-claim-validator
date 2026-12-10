@@ -143,15 +143,24 @@ export default function LoginPage() {
             />
           </button>
 
-          {/* Demo Account Hint */}
-          <div className="mt-[22px] flex h-[42px] items-center gap-[9px] rounded-[8px] bg-[#ecf4ff] px-[12px]">
-            <img
-              alt=""
-              src={assets.lockBlue}
-              className="size-[17px] shrink-0"
-            />
-            <span className="text-[12px] font-medium leading-[17px] text-[#1b477f]">
-              Akun demo sudah terisi. Pilih Masuk untuk mulai.
+          {/* Internal Access Note */}
+          <div className="mt-[22px] flex items-center gap-[8px] text-[#53637a]">
+            <svg
+              className="size-[16px] shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="4" y="11" width="16" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+              <circle cx="12" cy="16" r="1" fill="currentColor" />
+            </svg>
+            <span className="text-[12.5px] font-normal leading-[18px]">
+              Akses khusus pengguna internal.
             </span>
           </div>
         </form>
