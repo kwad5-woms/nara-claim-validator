@@ -179,7 +179,17 @@ function mapMobileClaim(item, customer) {
   const gpsCoordinates =
     typeof lat === 'number' && typeof lng === 'number'
       ? `${lat < 0 ? `−${Math.abs(lat).toFixed(5)}` : lat.toFixed(5)}, ${lng.toFixed(5)}`
-      : '—';
+      : 'Tidak tersedia';
+
+  const applicantAddress = [
+    customer?.alamatLengkap,
+    customer?.kecamatan,
+    customer?.kotaKabupaten,
+    customer?.provinsi,
+    customer?.kodePos,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   const leadTimeBucket = computeLeadTimeBucket(
     item.tanggalPengajuan,
@@ -191,17 +201,23 @@ function mapMobileClaim(item, customer) {
     spkNumber: `SPK-2026-${suffix}`,
     applicantName: customer?.namaLengkap || 'Pemohon',
     phone: formatPhone(customer?.nomorTelepon),
+    nik: customer?.nik || 'Tidak tersedia',
+    applicantAddress: applicantAddress || 'Tidak tersedia',
     policyNumber: item.kendaraan?.nomorPolis || '—',
     vehicle: item.kendaraan?.merekModel || '—',
     vehicleYearColor:
       item.kendaraan?.tahun && item.kendaraan?.warna
         ? `${item.kendaraan.tahun} / ${item.kendaraan.warna}`
-        : '—',
+        : 'Tidak tersedia',
+    ownershipStatus: item.kendaraan?.statusKepemilikan || 'Tidak tersedia',
+    chassisNumber: item.kendaraan?.nomorRangka || 'Tidak tersedia',
+    engineNumber: item.kendaraan?.nomorMesin || 'Tidak tersedia',
     plateNumber: item.kendaraan?.nomorPolisi || '—',
     submittedDateShort: formatDateShort(item.tanggalPengajuan),
     submittedDateFull: formatDateFull(item.tanggalPengajuan),
     incidentTime: formatDateTimeWib(item.laporanKejadian?.waktuKejadian),
     incidentType: item.laporanKejadian?.jenisKejadian || 'Kecelakaan',
+    thirdPartyInvolved: Boolean(item.laporanKejadian?.pihakKetiga),
     incidentLocation: item.laporanKejadian?.lokasi || '—',
     gpsCoordinates,
     chronology: item.laporanKejadian?.kronologi || '—',
@@ -249,14 +265,21 @@ const EXISTING_SAMPLE_CLAIMS = [
     spkNumber: 'SPK-2026-1049',
     applicantName: 'Bagas Mahendra',
     phone: '0812 0000 1049',
+    nik: '3174021405910002',
+    applicantAddress:
+      'Jl. Kemang Selatan VIII No. 14, Mampang Prapatan, Jakarta Selatan, DKI Jakarta, 12730',
     policyNumber: 'POL-26-38149',
     vehicle: 'Honda CR-V Turbo',
     vehicleYearColor: '2023 / Hitam',
+    ownershipStatus: 'Pribadi',
+    chassisNumber: 'MHRRW1850PJ104901',
+    engineNumber: 'L15B7104901',
     plateNumber: 'B 1829 BGM',
     submittedDateShort: '22 Agu 2026',
     submittedDateFull: '22 Agustus 2026',
     incidentTime: '22 Agustus 2026 · 08.15 WIB',
     incidentType: 'Ditabrak',
+    thirdPartyInvolved: true,
     incidentLocation: 'Jl. Rasuna Said, Kuningan, Jakarta Selatan',
     gpsCoordinates: '−6.22150, 106.83210',
     chronology:
@@ -317,14 +340,21 @@ const EXISTING_SAMPLE_CLAIMS = [
     spkNumber: 'SPK-2026-1048',
     applicantName: 'Citra Lestari',
     phone: '0812 0000 1048',
+    nik: '3172065208940003',
+    applicantAddress:
+      'Jl. Kelapa Gading Permai Blok C4 No. 9, Kelapa Gading, Jakarta Utara, DKI Jakarta, 14240',
     policyNumber: 'POL-26-38148',
     vehicle: 'Toyota Raize GR Sport',
     vehicleYearColor: '2024 / Merah',
+    ownershipStatus: 'Pribadi',
+    chassisNumber: 'MHKAA1BA0RJ104802',
+    engineNumber: '1KR-VET104802',
     plateNumber: 'B 2104 CTR',
     submittedDateShort: '22 Agu 2026',
     submittedDateFull: '22 Agustus 2026',
     incidentTime: '21 Agustus 2026 · 20.40 WIB',
     incidentType: 'Tergelincir',
+    thirdPartyInvolved: false,
     incidentLocation: 'Jl. Boulevard Barat, Kelapa Gading, Jakarta Utara',
     gpsCoordinates: '−6.15380, 106.89240',
     chronology:
@@ -376,14 +406,21 @@ const EXISTING_SAMPLE_CLAIMS = [
     spkNumber: 'SPK-2026-1047',
     applicantName: 'Reza Kurniawan',
     phone: '0812 0000 1047',
+    nik: '3173051903890004',
+    applicantAddress:
+      'Jl. Kebon Jeruk Baru Blok B2 No. 5, Kebon Jeruk, Jakarta Barat, DKI Jakarta, 11530',
     policyNumber: 'POL-26-38147',
     vehicle: 'Wuling Almaz RS',
     vehicleYearColor: '2022 / Putih',
+    ownershipStatus: 'Keluarga',
+    chassisNumber: 'MK3AA2BC0NJ104703',
+    engineNumber: 'LJO104703',
     plateNumber: 'B 1650 RZK',
     submittedDateShort: '21 Agu 2026',
     submittedDateFull: '21 Agustus 2026',
     incidentTime: '20 Agustus 2026 · 15.10 WIB',
     incidentType: 'Ditabrak',
+    thirdPartyInvolved: true,
     incidentLocation: 'Jl. Panjang, Kebon Jeruk, Jakarta Barat',
     gpsCoordinates: '−6.19120, 106.76890',
     chronology:
@@ -435,14 +472,21 @@ const EXISTING_SAMPLE_CLAIMS = [
     spkNumber: 'SPK-2026-1038',
     applicantName: 'Sinta Maharani',
     phone: '0812 0000 1038',
+    nik: '3174074811920005',
+    applicantAddress:
+      'Jl. Gandaria Tengah III No. 18, Kebayoran Baru, Jakarta Selatan, DKI Jakarta, 12130',
     policyNumber: 'POL-26-3838',
     vehicle: 'Suzuki Ertiga',
     vehicleYearColor: '2023 / Silver',
+    ownershipStatus: 'Pribadi',
+    chassisNumber: 'MHYKZE81SPJ103804',
+    engineNumber: 'K15B103804',
     plateNumber: 'B 1219 SNA',
     submittedDateShort: '18 Agu 2026',
     submittedDateFull: '18 Agustus 2026',
     incidentTime: '17 Agustus 2026 · 17.30 WIB',
     incidentType: 'Menabrak',
+    thirdPartyInvolved: false,
     incidentLocation: 'Jl. Iskandar Muda, Jakarta Selatan',
     gpsCoordinates: '−6.24420, 106.78390',
     chronology:
@@ -486,14 +530,21 @@ const EXISTING_SAMPLE_CLAIMS = [
     spkNumber: 'SPK-2026-1037',
     applicantName: 'Hendra Wijaya',
     phone: '0812 0000 1037',
+    nik: '3175042706880006',
+    applicantAddress:
+      'Jl. Cipinang Indah Raya No. 22, Jatinegara, Jakarta Timur, DKI Jakarta, 13420',
     policyNumber: 'POL-26-38137',
     vehicle: 'Hyundai Stargazer',
     vehicleYearColor: '2024 / Hitam',
+    ownershipStatus: 'Pribadi',
+    chassisNumber: 'MF3KS81B0RJ103705',
+    engineNumber: 'G4FL103705',
     plateNumber: 'B 2450 HWD',
     submittedDateShort: '18 Agu 2026',
     submittedDateFull: '18 Agustus 2026',
     incidentTime: '17 Agustus 2026 · 13.15 WIB',
     incidentType: 'Menabrak',
+    thirdPartyInvolved: false,
     incidentLocation: 'Jl. MT Haryono, Jakarta Timur',
     gpsCoordinates: '−6.24310, 106.86850',
     chronology:

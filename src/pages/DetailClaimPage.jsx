@@ -93,7 +93,7 @@ export default function DetailClaimPage() {
             </h2>
             <div className="mt-[12px] grid grid-cols-1 gap-x-[20px] gap-y-[14px] sm:grid-cols-3">
               <div>
-                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
+                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
                   Nama pemohon
                 </p>
                 <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
@@ -101,7 +101,7 @@ export default function DetailClaimPage() {
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
+                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
                   Nomor telepon
                 </p>
                 <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
@@ -109,7 +109,7 @@ export default function DetailClaimPage() {
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
+                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
                   Nomor polis
                 </p>
                 <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
@@ -117,7 +117,7 @@ export default function DetailClaimPage() {
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
+                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
                   Kendaraan
                 </p>
                 <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
@@ -125,7 +125,7 @@ export default function DetailClaimPage() {
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
+                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
                   Nomor polisi
                 </p>
                 <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
@@ -133,13 +133,67 @@ export default function DetailClaimPage() {
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
+                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
                   Tanggal pengajuan
                 </p>
                 <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
                   {claim.submittedDateFull}
                 </p>
               </div>
+            </div>
+
+            <div className="my-[14px] h-px bg-[#e4eaf2]" />
+
+            <div className="grid grid-cols-1 gap-x-[20px] gap-y-[14px] sm:grid-cols-3">
+              <div>
+                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
+                  Tahun / Warna
+                </p>
+                <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
+                  {claim.vehicleYearColor || 'Tidak tersedia'}
+                </p>
+              </div>
+              <div>
+                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
+                  Kepemilikan
+                </p>
+                <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
+                  {claim.ownershipStatus || 'Tidak tersedia'}
+                </p>
+              </div>
+              <div>
+                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
+                  NIK
+                </p>
+                <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
+                  {claim.nik || 'Tidak tersedia'}
+                </p>
+              </div>
+              <div>
+                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
+                  Nomor Rangka
+                </p>
+                <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
+                  {claim.chassisNumber || 'Tidak tersedia'}
+                </p>
+              </div>
+              <div>
+                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
+                  Nomor Mesin
+                </p>
+                <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
+                  {claim.engineNumber || 'Tidak tersedia'}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-[14px]">
+              <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
+                Alamat Pemohon
+              </p>
+              <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
+                {claim.applicantAddress || 'Tidak tersedia'}
+              </p>
             </div>
           </section>
 
@@ -150,7 +204,7 @@ export default function DetailClaimPage() {
             </h2>
             <div className="mt-[12px] grid grid-cols-1 gap-x-[20px] gap-y-[12px] sm:grid-cols-[205fr_250fr_159fr]">
               <div>
-                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
+                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
                   Waktu kejadian
                 </p>
                 <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
@@ -158,7 +212,7 @@ export default function DetailClaimPage() {
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
+                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
                   Lokasi kejadian
                 </p>
                 <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
@@ -166,7 +220,7 @@ export default function DetailClaimPage() {
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
+                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
                   Koordinat GPS
                 </p>
                 <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
@@ -177,13 +231,31 @@ export default function DetailClaimPage() {
 
             <div className="my-[15px] h-px bg-[#e4eaf2]" />
 
-            <div>
-              <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
-                Kronologi Kejadian
-              </p>
-              <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
-                {claim.chronology}
-              </p>
+            <div className="space-y-[12px]">
+              <div>
+                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
+                  Jenis Kejadian
+                </p>
+                <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
+                  {claim.incidentType || '—'}
+                </p>
+              </div>
+              <div>
+                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
+                  Melibatkan Pihak Ketiga
+                </p>
+                <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
+                  {claim.thirdPartyInvolved ? 'Ya' : 'Tidak'}
+                </p>
+              </div>
+              <div>
+                <p className="text-[10px] font-semibold leading-[14px] text-[#65758b] uppercase">
+                  Kronologi Kejadian
+                </p>
+                <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
+                  {claim.chronology}
+                </p>
+              </div>
             </div>
           </section>
         </div>
@@ -251,7 +323,12 @@ export default function DetailClaimPage() {
                 <p className="text-[14px] font-semibold leading-[19px] text-[#111d32]">
                   {claim.workshop}
                 </p>
-                <p className="mt-[3px] text-[10px] font-normal leading-[14px] text-[#65758b]">
+                {claim.workshopAddress && claim.workshopAddress !== '—' && (
+                  <p className="mt-[3px] text-[11px] font-normal leading-[15px] text-[#53637a]">
+                    {claim.workshopAddress}
+                  </p>
+                )}
+                <p className="mt-[2px] text-[10px] font-normal leading-[14px] text-[#65758b]">
                   {claim.workshopSubtitle}
                 </p>
               </div>
