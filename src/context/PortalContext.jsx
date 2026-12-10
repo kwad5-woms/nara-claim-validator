@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { DEMO_USER, INITIAL_CLAIMS, PIC_REJECT_NOTE } from '../data/mockData';
 
-const STORAGE_KEY = 'eclaim_validator_portal_state_v8';
+const STORAGE_KEY = 'eclaim_validator_portal_state_v9';
 const LEGACY_STORAGE_KEYS = [
+  'eclaim_validator_portal_state_v8',
   'eclaim_validator_portal_state_v7',
   'eclaim_validator_portal_state_v6',
   'eclaim_validator_portal_state_v5',
@@ -221,9 +222,7 @@ export function PortalProvider({ children }) {
     const customerReviseCount = claims.filter(
       (c) => c.status === 'CUSTOMER REVISE'
     ).length;
-    const validCount = claims.filter(
-      (c) => c.status === 'VALID' || c.status === 'APPROVED'
-    ).length;
+    const validCount = claims.filter((c) => c.status === 'VALID').length;
     const notValidCount = claims.filter((c) => c.status === 'NOT VALID').length;
     const approvedCount = claims.filter((c) => c.status === 'APPROVED').length;
     return {

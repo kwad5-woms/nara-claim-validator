@@ -11,7 +11,7 @@ export default function ProfilPage() {
         AKUN VALIDATOR
       </p>
       <h1 className="mt-[6px] text-[31px] font-bold leading-[42px] text-[#111d32]">
-        Profil
+        Profile
       </h1>
       <p className="mt-[3px] text-[14px] font-normal leading-[19px] text-[#53637a]">
         Lihat informasi akun dan pengaturan sesi portal.

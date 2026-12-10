@@ -81,7 +81,7 @@ export default function ProsesCetakSpkPage() {
         PENERBITAN SPK
       </p>
       <h1 className="mt-[6px] text-[31px] font-bold leading-[42px] text-[#111d32]">
-        Proses Kirim SPK
+        SPK Submission
       </h1>
       <p className="mt-[3px] text-[14px] font-normal leading-[19px] text-[#53637a]">
         Kelola dan kirim surat perintah kerja untuk klaim yang telah disetujui PIC Insurance.

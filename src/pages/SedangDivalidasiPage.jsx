@@ -20,7 +20,7 @@ export default function SedangDivalidasiPage() {
         PENGELOLAAN KLAIM
       </p>
       <h1 className="mt-[6px] text-[31px] font-bold leading-[42px] text-[#111d32]">
-        Sedang Divalidasi
+        Under Validation
       </h1>
       <p className="mt-[3px] text-[14px] font-normal leading-[19px] text-[#53637a]">
         Lanjutkan peninjauan klaim yang sudah dibuka oleh validator.

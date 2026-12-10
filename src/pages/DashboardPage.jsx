@@ -42,11 +42,29 @@ function CustomerReviseIcon({ color = '#7c3aed' }) {
   );
 }
 
+function ApprovedIcon({ color = '#059669' }) {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  );
+}
+
 export default function DashboardPage() {
   const navigate = useNavigate();
   const { claims, counts, openClaimForReview, setNewTaskFilter, setNewTaskSearch } =
     usePortal();
-  const [selectedMetricTab, setSelectedMetricTab] = useState('ALL');
+  const [selectedMetricTab, setSelectedMetricTab] = useState('IN PROGRESS');
 
   const metricTabs = [
     {
@@ -104,6 +122,15 @@ export default function DashboardPage() {
       accentColor: '#13804f',
     },
     {
+      key: 'APPROVED',
+      label: 'APPROVED',
+      value: String(counts.approvedCount),
+      subtitle: 'Disetujui PIC',
+      icon: <ApprovedIcon />,
+      iconBg: 'bg-[#e6f9f0]',
+      accentColor: '#059669',
+    },
+    {
       key: 'NOT VALID',
       label: 'NOT VALID',
       value: String(counts.notValidCount),
@@ -122,11 +149,6 @@ export default function DashboardPage() {
     if (selectedMetricTab === 'REVISE') {
       return claims.filter(
         (c) => c.status === 'REVISE' || c.status === 'REJECT'
-      );
-    }
-    if (selectedMetricTab === 'VALID') {
-      return claims.filter(
-        (c) => c.status === 'VALID' || c.status === 'APPROVED'
       );
     }
     return claims.filter((c) => c.status === selectedMetricTab);
@@ -177,8 +199,8 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      {/* 7 Interactive KPI Metric Tabs */}
-      <div className="mt-[18px] grid grid-cols-2 gap-[12px] md:grid-cols-4 xl:grid-cols-7">
+      {/* 8 Interactive KPI Metric Tabs */}
+      <div className="mt-[18px] grid grid-cols-2 gap-[10px] md:grid-cols-4 xl:grid-cols-8">
         {metricTabs.map((metric) => {
           const isSelected = selectedMetricTab === metric.key;
           return (
@@ -186,7 +208,7 @@ export default function DashboardPage() {
               key={metric.key}
               type="button"
               onClick={() => setSelectedMetricTab(metric.key)}
-              className={`group flex min-h-[110px] cursor-pointer flex-col justify-between rounded-[11px] border px-[14px] py-[13px] text-left transition-all ${
+              className={`group flex min-h-[110px] cursor-pointer flex-col justify-between rounded-[11px] border px-[12px] py-[13px] text-left transition-all ${
                 isSelected
                   ? 'border-[#0866f5] bg-[#f7fbff] ring-2 ring-[#0866f5]/15'
                   : 'border-[#e4eaf2] bg-white hover:border-[#bfd3f2] hover:bg-[#fafcff]'
@@ -340,7 +362,7 @@ export default function DashboardPage() {
             className="inline-flex h-[36px] cursor-pointer items-center gap-[7px] rounded-[7px] border border-[#e4eaf2] bg-white px-[12px] text-[12px] font-semibold leading-[17px] text-[#0756c9] hover:bg-[#f5f8fd]"
           >
             <img alt="" src={assets.btnArrowRightBlue} className="size-[17px]" />
-            <span>Lihat Tugas Baru</span>
+            <span>Lihat New Claims</span>
           </button>
         </div>
 
