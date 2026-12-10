@@ -15,12 +15,14 @@ export const REMARK_PRESETS = [
   'Dokumen pendukung belum lengkap.',
   'Nomor polisi tidak sesuai dengan STNK.',
   'Foto kerusakan tidak cukup jelas.',
+  'Verifikasi kembali data kejadian.',
 ];
 
 export const REVISE_PRESETS = [
   'Foto kerusakan sisi terdampak perlu diambil lebih dekat dan jelas.',
   'Mohon unggah ulang foto STNK karena tulisan kurang terbaca.',
   'Lengkapi bukti foto tampak keseluruhan kendaraan beserta pelat nomor.',
+  'Verifikasi kembali data kejadian.',
 ];
 
 export const PIC_REJECT_NOTE =
