@@ -134,18 +134,35 @@ export default function ModalHost() {
   } = usePortal();
 
   const [remarkText, setRemarkText] = useState('');
-  const [reviseTarget, setReviseTarget] = useState('CUSTOMER REVISE');
   const [searchInput, setSearchInput] = useState('');
 
   useEffect(() => {
     if (activeModal?.type === 'remarks' || activeModal?.type === 'revise') {
       setRemarkText('');
-      setReviseTarget('CUSTOMER REVISE');
     }
     if (activeModal?.type === 'search') {
       setSearchInput('');
     }
   }, [activeModal]);
+
+  const selectedRemarkLines = remarkText
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const togglePreset = (preset) => {
+    setRemarkText((prev) => {
+      const lines = prev
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+      const exists = lines.includes(preset);
+      const nextLines = exists
+        ? lines.filter((line) => line !== preset)
+        : [...lines, preset];
+      return nextLines.join('\n');
+    });
+  };
 
   if (!activeModal) return null;
 
@@ -490,8 +507,8 @@ export default function ModalHost() {
           Kembalikan klaim ke pemohon
         </h2>
         <p className="mt-[7px] pr-[24px] text-[13px] font-normal leading-[18px] text-[#53637a]">
-          Remarks wajib diisi sebelum hasil NOT VALID dikirim. Pilih alasan
-          simulasi di bawah.
+          Remarks wajib diisi sebelum hasil NOT VALID dikirim. Anda dapat
+          memilih satu atau lebih alasan di bawah.
         </p>
 
         <label
@@ -502,31 +519,42 @@ export default function ModalHost() {
         </label>
         <textarea
           id="remarks-field"
-          rows={2}
+          rows={3}
           value={remarkText}
           onChange={(e) => setRemarkText(e.target.value)}
-          placeholder="Pilih alasan pengembalian…"
+          placeholder="Tulis atau pilih satu atau lebih alasan pengembalian…"
           className="mt-[8px] w-full resize-none rounded-[7px] border border-[#dae3f0] bg-[#f8fafd] px-[12px] py-[10px] text-[13px] font-medium leading-[18px] text-[#111d32] placeholder:text-[#53637a] outline-none focus:border-[#0866f5]"
         />
 
         <div className="mt-[10px] flex flex-col gap-[6px]">
           {REMARK_PRESETS.map((preset) => {
-            const selected = remarkText === preset;
+            const selected = selectedRemarkLines.includes(preset);
             return (
               <button
                 key={preset}
                 type="button"
-                onClick={() => setRemarkText(preset)}
-                className={`flex h-[37px] w-full cursor-pointer items-center justify-between rounded-[7px] border px-[11px] text-left ${
+                onClick={() => togglePreset(preset)}
+                className={`flex min-h-[37px] w-full cursor-pointer items-center justify-between gap-[10px] rounded-[7px] border px-[11px] py-[7px] text-left ${
                   selected
                     ? 'border-[#0866f5] bg-[#edf4ff]'
                     : 'border-[#e4eaf2] bg-white hover:bg-[#f6f9fd]'
                 }`}
               >
-                <span className="text-[12px] font-semibold leading-[17px] text-[#0756c9]">
-                  {preset}
+                <span className="flex min-w-0 items-center gap-[9px]">
+                  <span
+                    className={`flex size-[16px] shrink-0 items-center justify-center rounded-[4px] border text-[11px] font-bold ${
+                      selected
+                        ? 'border-[#0866f5] bg-[#0866f5] text-white'
+                        : 'border-[#c5d2e4] bg-white text-transparent'
+                    }`}
+                  >
+                    ✓
+                  </span>
+                  <span className="text-[12px] font-semibold leading-[17px] text-[#0756c9]">
+                    {preset}
+                  </span>
                 </span>
-                <span className="text-[11px] font-medium leading-[15px] text-[#53637a]">
+                <span className="shrink-0 text-[11px] font-medium leading-[15px] text-[#53637a]">
                   {selected ? 'Dipilih' : 'Pilih'}
                 </span>
               </button>
@@ -577,48 +605,20 @@ export default function ModalHost() {
           Minta revisi klaim
         </h2>
         <p className="mt-[7px] pr-[24px] text-[13px] font-normal leading-[18px] text-[#53637a]">
-          Pilih tujuan revisi dan tulis catatan yang perlu diperbaiki sebelum
-          melanjutkan validasi.
+          Tulis atau pilih satu atau lebih catatan revisi yang perlu diperbaiki
+          oleh pemohon sebelum melanjutkan validasi.
         </p>
 
-        {/* Target Revise Type */}
-        <div className="mt-[18px] grid grid-cols-1 gap-[8px] sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={() => setReviseTarget('CUSTOMER REVISE')}
-            className={`flex h-[44px] cursor-pointer items-center justify-between rounded-[7px] border px-[12px] text-left ${
-              reviseTarget === 'CUSTOMER REVISE'
-                ? 'border-[#7c3aed] bg-[#f5f0ff]'
-                : 'border-[#e4eaf2] bg-[#f8fafd] hover:bg-[#f5f0ff]/60'
-            }`}
-          >
+        {/* Target Revise Type (Customer Revise only) */}
+        <div className="mt-[18px]">
+          <div className="flex h-[44px] items-center justify-between rounded-[7px] border border-[#7c3aed] bg-[#f5f0ff] px-[12px]">
             <span className="text-[12px] font-semibold text-[#111d32]">
               Customer Revise
             </span>
-            {reviseTarget === 'CUSTOMER REVISE' && (
-              <span className="text-[11px] font-bold text-[#7c3aed]">
-                ✓ Dipilih
-              </span>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => setReviseTarget('REVISE')}
-            className={`flex h-[44px] cursor-pointer items-center justify-between rounded-[7px] border px-[12px] text-left ${
-              reviseTarget === 'REVISE'
-                ? 'border-[#c2410c] bg-[#fff4e8]'
-                : 'border-[#e4eaf2] bg-[#f8fafd] hover:bg-[#fff4e8]/60'
-            }`}
-          >
-            <span className="text-[12px] font-semibold text-[#111d32]">
-              Revise Internal
+            <span className="text-[11px] font-bold text-[#7c3aed]">
+              ✓ Dipilih
             </span>
-            {reviseTarget === 'REVISE' && (
-              <span className="text-[11px] font-bold text-[#c2410c]">
-                ✓ Dipilih
-              </span>
-            )}
-          </button>
+          </div>
         </div>
 
         <label
@@ -629,29 +629,40 @@ export default function ModalHost() {
         </label>
         <textarea
           id="revise-field"
-          rows={2}
+          rows={3}
           value={remarkText}
           onChange={(e) => setRemarkText(e.target.value)}
-          placeholder="Tulis atau pilih catatan revisi…"
+          placeholder="Tulis atau pilih satu atau lebih catatan revisi…"
           className="mt-[8px] w-full resize-none rounded-[7px] border border-[#dae3f0] bg-[#f8fafd] px-[12px] py-[10px] text-[13px] font-medium leading-[18px] text-[#111d32] placeholder:text-[#53637a] outline-none focus:border-[#c2410c]"
         />
 
         <div className="mt-[10px] flex flex-col gap-[6px]">
           {REVISE_PRESETS.map((preset) => {
-            const selected = remarkText === preset;
+            const selected = selectedRemarkLines.includes(preset);
             return (
               <button
                 key={preset}
                 type="button"
-                onClick={() => setRemarkText(preset)}
-                className={`flex h-[37px] w-full cursor-pointer items-center justify-between rounded-[7px] border px-[11px] text-left ${
+                onClick={() => togglePreset(preset)}
+                className={`flex min-h-[37px] w-full cursor-pointer items-center justify-between gap-[10px] rounded-[7px] border px-[11px] py-[7px] text-left ${
                   selected
                     ? 'border-[#c2410c] bg-[#fff4e8]'
                     : 'border-[#e4eaf2] bg-white hover:bg-[#fafcff]'
                 }`}
               >
-                <span className="truncate pr-[12px] text-[12px] font-semibold leading-[17px] text-[#111d32]">
-                  {preset}
+                <span className="flex min-w-0 items-center gap-[9px]">
+                  <span
+                    className={`flex size-[16px] shrink-0 items-center justify-center rounded-[4px] border text-[11px] font-bold ${
+                      selected
+                        ? 'border-[#c2410c] bg-[#c2410c] text-white'
+                        : 'border-[#c5d2e4] bg-white text-transparent'
+                    }`}
+                  >
+                    ✓
+                  </span>
+                  <span className="text-[12px] font-semibold leading-[17px] text-[#111d32]">
+                    {preset}
+                  </span>
                 </span>
                 <span className="shrink-0 text-[11px] font-medium leading-[15px] text-[#c2410c]">
                   {selected ? 'Dipilih' : 'Pilih'}
@@ -674,7 +685,7 @@ export default function ModalHost() {
             disabled={!canSubmit}
             onClick={() => {
               if (!canSubmit) return;
-              markClaimRevise(claim.id, remarkText.trim(), reviseTarget);
+              markClaimRevise(claim.id, remarkText.trim(), 'CUSTOMER REVISE');
               closeModal();
             }}
             className={`h-[40px] min-w-[152px] rounded-[7px] px-[16px] text-[12px] font-semibold leading-[17px] ${

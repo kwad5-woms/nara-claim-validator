@@ -349,7 +349,7 @@ export default function DetailClaimPage() {
         <h2 className="text-[15px] font-semibold leading-[21px] text-[#111d32]">
           04 &nbsp;·&nbsp; Catatan tindak lanjut
         </h2>
-        <p className="mt-[8px] text-[12px] font-normal leading-[17px] text-[#53637a]">
+        <p className="mt-[8px] whitespace-pre-line text-[12px] font-normal leading-[17px] text-[#53637a]">
           {claim.remarks}
         </p>
         <p className="mt-[12px] text-[10px] font-medium leading-[14px] text-[#65758b]">

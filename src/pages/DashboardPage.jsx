@@ -51,7 +51,7 @@ export default function DashboardPage() {
   const metricTabs = [
     {
       key: 'ALL',
-      label: 'Total Pengajuan',
+      label: 'Total Claim',
       value: String(counts.total).padStart(2, '0'),
       subtitle: 'Semua pengajuan',
       icon: <img alt="" src={assets.metricFile} className="size-[18px]" />,
@@ -165,25 +165,16 @@ export default function DashboardPage() {
   return (
     <div>
       {/* Header Row */}
-      <div className="flex flex-wrap items-start justify-between gap-[16px]">
-        <div>
-          <p className="text-[10px] font-bold leading-[14px] tracking-[1.55px] text-[#0756c9]">
-            RINGKASAN OPERASIONAL
-          </p>
-          <h1 className="mt-[6px] text-[31px] font-bold leading-[42px] text-[#111d32]">
-            Dashboard
-          </h1>
-          <p className="mt-[3px] text-[14px] font-normal leading-[19px] text-[#53637a]">
-            Pantau pengajuan klaim, aktivitas validasi, dan tindak lanjut PIC Insurance.
-          </p>
-        </div>
-
-        <div className="mt-[29px] inline-flex h-[33px] items-center gap-[8px] rounded-[7px] border border-[#e4eaf2] bg-white px-[12px]">
-          <img alt="" src={assets.calendar} className="size-[16px]" />
-          <span className="text-[12px] font-medium leading-[17px] text-[#53637a]">
-            16–22 Agustus 2026
-          </span>
-        </div>
+      <div>
+        <p className="text-[10px] font-bold leading-[14px] tracking-[1.55px] text-[#0756c9]">
+          RINGKASAN OPERASIONAL
+        </p>
+        <h1 className="mt-[6px] text-[31px] font-bold leading-[42px] text-[#111d32]">
+          Dashboard
+        </h1>
+        <p className="mt-[3px] text-[14px] font-normal leading-[19px] text-[#53637a]">
+          Pantau pengajuan klaim, aktivitas validasi, dan tindak lanjut PIC Insurance.
+        </p>
       </div>
 
       {/* 7 Interactive KPI Metric Tabs */}
