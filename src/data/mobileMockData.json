@@ -1,0 +1,508 @@
+{
+  "generatedAt": "2026-12-10T14:33:00+07:00",
+  "source": "nara-claim-mobile lib/data/mock_data.dart (prototype mock data)",
+  "customer": {
+    "id": "CUST-0001",
+    "namaLengkap": "Aditya Pratama",
+    "nomorTelepon": "081234567890",
+    "email": "aditya.pratama@email.com",
+    "nik": "3674012304900001",
+    "alamatLengkap": "Jl. Pahlawan Seribu No. 12, RT 03/RW 05",
+    "provinsi": "Banten",
+    "kotaKabupaten": "Tangerang Selatan",
+    "kecamatan": "Serpong",
+    "kodePos": "15310",
+    "kendaraan": [
+      {
+        "id": "v1",
+        "merekModel": "Toyota Avanza",
+        "nomorPolisi": "B 1234 KZ",
+        "tahun": 2022,
+        "warna": "Hitam",
+        "nomorRangka": null,
+        "nomorMesin": null,
+        "statusKepemilikan": "Pribadi",
+        "nomorPolis": "1234567890"
+      },
+      {
+        "id": "v2",
+        "merekModel": "Honda Brio",
+        "nomorPolisi": "B 5678 XY",
+        "tahun": 2021,
+        "warna": "Putih",
+        "nomorRangka": null,
+        "nomorMesin": null,
+        "statusKepemilikan": "Keluarga",
+        "nomorPolis": "9876543210"
+      }
+    ]
+  },
+  "masterData": {
+    "jenisKejadian": [
+      "Tergelincir",
+      "Ditabrak",
+      "Menabrak",
+      "Dicuri/Hilang",
+      "Total Loss"
+    ],
+    "komponenPerArea": {
+      "Depan": ["Bumper", "Lampu", "Ban", "Velg"],
+      "Belakang": ["Bumper", "Lampu", "Ban", "Velg"],
+      "Samping Kiri": ["Pintu", "Ban", "Velg", "Lampu"],
+      "Samping Kanan": ["Pintu", "Ban", "Velg", "Lampu"],
+      "Atap": ["Atap", "Lampu"],
+      "Lainnya": ["Pintu", "Bumper", "Ban", "Velg", "Lampu"]
+    },
+    "kondisiKerusakan": ["Baret", "Penyok", "Lepas", "Pecah"],
+    "bengkelPerWilayah": {
+      "Jakarta Pusat": [
+        {
+          "nama": "Bengkel AutoCare Sudirman",
+          "alamat": "Jl. Jend. Sudirman No. 45, Jakarta Pusat"
+        },
+        {
+          "nama": "Bengkel Mitra Kemayoran",
+          "alamat": "Jl. Benyamin Sueb No. 12, Kemayoran"
+        }
+      ],
+      "Jakarta Selatan": [
+        {
+          "nama": "Bengkel AutoCare Cilandak",
+          "alamat": "Jl. TB Simatupang No. 8, Cilandak"
+        },
+        {
+          "nama": "Bengkel Mitra Pancoran",
+          "alamat": "Jl. Pasar Minggu No. 21, Pancoran"
+        }
+      ],
+      "Tangerang Selatan": [
+        {
+          "nama": "Bengkel AutoCare BSD",
+          "alamat": "Jl. Pahlawan Seribu, BSD City, Tangerang Selatan"
+        },
+        {
+          "nama": "Bengkel Mitra Alam Sutera",
+          "alamat": "Jl. Alam Sutera Boulevard No. 3, Tangerang Selatan"
+        }
+      ]
+    },
+    "statusKlaim": ["In Progress", "Revise", "Close", "Rejected"],
+    "tahapanKlaim": [
+      "Claim Report",
+      "Claim Validation",
+      "Claim Approval",
+      "Surat Perintah Kerja (SPK)",
+      "Workshop Progress",
+      "Workshop Finish",
+      "Close Claim"
+    ],
+    "jenisDokumen": [
+      { "nama": "STNK", "wajib": true },
+      { "nama": "SIM Pengemudi", "wajib": true },
+      { "nama": "Surat Keterangan Kepolisian", "wajib": false }
+    ]
+  },
+  "claims": [
+    {
+      "nomorKlaim": "CLM-2026-1201",
+      "customerId": "CUST-0001",
+      "status": "In Progress",
+      "tahapSaatIni": "Claim Validation",
+      "tanggalPengajuan": "2026-12-08T15:00:00+07:00",
+      "catatanValidator": null,
+      "kendaraan": {
+        "id": "v1",
+        "merekModel": "Toyota Avanza",
+        "nomorPolisi": "B 1234 KZ",
+        "tahun": 2022,
+        "warna": "Hitam",
+        "nomorRangka": null,
+        "nomorMesin": null,
+        "statusKepemilikan": "Pribadi",
+        "nomorPolis": "1234567890"
+      },
+      "laporanKejadian": {
+        "waktuKejadian": "2026-12-08T14:30:00+07:00",
+        "lokasi": "Jl. Sudirman No. 123, Jakarta",
+        "latitude": -6.2088,
+        "longitude": 106.8456,
+        "jenisKejadian": "Ditabrak",
+        "pihakKetiga": true,
+        "kronologi": "Kendaraan ditabrak dari depan saat berhenti di lampu merah."
+      },
+      "kerusakan": [
+        {
+          "area": "Depan",
+          "komponen": "Bumper",
+          "kondisi": "Penyok",
+          "foto": []
+        }
+      ],
+      "wilayahBengkel": "Tangerang Selatan",
+      "bengkel": {
+        "nama": "Bengkel AutoCare BSD",
+        "alamat": "Jl. Pahlawan Seribu, BSD City, Tangerang Selatan"
+      },
+      "dokumen": [],
+      "timeline": [
+        {
+          "tahap": "Claim Report",
+          "status": "Completed",
+          "waktu": "2026-12-08T15:00:00+07:00"
+        },
+        {
+          "tahap": "Claim Validation",
+          "status": "In Progress",
+          "waktu": "2026-12-08T16:20:00+07:00"
+        },
+        {
+          "tahap": "Claim Approval",
+          "status": "Pending",
+          "waktu": null
+        },
+        {
+          "tahap": "Surat Perintah Kerja (SPK)",
+          "status": "Pending",
+          "waktu": null
+        },
+        {
+          "tahap": "Workshop Progress",
+          "status": "Pending",
+          "waktu": null
+        },
+        {
+          "tahap": "Workshop Finish",
+          "status": "Pending",
+          "waktu": null
+        },
+        {
+          "tahap": "Close Claim",
+          "status": "Pending",
+          "waktu": null
+        }
+      ]
+    },
+    {
+      "nomorKlaim": "CLM-2026-1202",
+      "customerId": "CUST-0001",
+      "status": "Revise",
+      "tahapSaatIni": "Claim Validation",
+      "tanggalPengajuan": "2026-12-05T10:00:00+07:00",
+      "catatanValidator": "Foto kerusakan pintu kiri buram. Mohon ambil ulang foto dengan pencahayaan cukup.",
+      "kendaraan": {
+        "id": "v1",
+        "merekModel": "Toyota Avanza",
+        "nomorPolisi": "B 1234 KZ",
+        "tahun": 2022,
+        "warna": "Hitam",
+        "nomorRangka": null,
+        "nomorMesin": null,
+        "statusKepemilikan": "Pribadi",
+        "nomorPolis": "1234567890"
+      },
+      "laporanKejadian": {
+        "waktuKejadian": "2026-12-05T09:15:00+07:00",
+        "lokasi": "Jl. MH Thamrin No. 10, Jakarta",
+        "latitude": null,
+        "longitude": null,
+        "jenisKejadian": "Tergelincir",
+        "pihakKetiga": false,
+        "kronologi": "Mobil tergelincir saat hujan dan menabrak pembatas jalan."
+      },
+      "kerusakan": [
+        {
+          "area": "Samping Kiri",
+          "komponen": "Pintu",
+          "kondisi": "Baret",
+          "foto": []
+        },
+        {
+          "area": "Depan",
+          "komponen": "Lampu",
+          "kondisi": "Pecah",
+          "foto": []
+        }
+      ],
+      "wilayahBengkel": "Jakarta Pusat",
+      "bengkel": {
+        "nama": "Bengkel AutoCare Sudirman",
+        "alamat": "Jl. Jend. Sudirman No. 45, Jakarta Pusat"
+      },
+      "dokumen": [],
+      "timeline": [
+        {
+          "tahap": "Claim Report",
+          "status": "Completed",
+          "waktu": "2026-12-05T10:00:00+07:00"
+        },
+        {
+          "tahap": "Claim Validation",
+          "status": "Revise",
+          "waktu": "2026-12-05T13:45:00+07:00"
+        },
+        {
+          "tahap": "Claim Approval",
+          "status": "Pending",
+          "waktu": null
+        },
+        {
+          "tahap": "Surat Perintah Kerja (SPK)",
+          "status": "Pending",
+          "waktu": null
+        },
+        {
+          "tahap": "Workshop Progress",
+          "status": "Pending",
+          "waktu": null
+        },
+        {
+          "tahap": "Workshop Finish",
+          "status": "Pending",
+          "waktu": null
+        },
+        {
+          "tahap": "Close Claim",
+          "status": "Pending",
+          "waktu": null
+        }
+      ]
+    },
+    {
+      "nomorKlaim": "CLM-2026-1103",
+      "customerId": "CUST-0001",
+      "status": "In Progress",
+      "tahapSaatIni": "Claim Approval",
+      "tanggalPengajuan": "2026-11-18T20:00:00+07:00",
+      "catatanValidator": null,
+      "kendaraan": {
+        "id": "v1",
+        "merekModel": "Toyota Avanza",
+        "nomorPolisi": "B 1234 KZ",
+        "tahun": 2022,
+        "warna": "Hitam",
+        "nomorRangka": null,
+        "nomorMesin": null,
+        "statusKepemilikan": "Pribadi",
+        "nomorPolis": "1234567890"
+      },
+      "laporanKejadian": {
+        "waktuKejadian": "2026-11-18T19:00:00+07:00",
+        "lokasi": "Jl. Gatot Subroto No. 5, Jakarta",
+        "latitude": null,
+        "longitude": null,
+        "jenisKejadian": "Menabrak",
+        "pihakKetiga": true,
+        "kronologi": "Menabrak kendaraan di depan karena rem mendadak."
+      },
+      "kerusakan": [
+        {
+          "area": "Depan",
+          "komponen": "Bumper",
+          "kondisi": "Penyok",
+          "foto": []
+        }
+      ],
+      "wilayahBengkel": "Jakarta Selatan",
+      "bengkel": {
+        "nama": "Bengkel AutoCare Cilandak",
+        "alamat": "Jl. TB Simatupang No. 8, Cilandak"
+      },
+      "dokumen": [],
+      "timeline": [
+        {
+          "tahap": "Claim Report",
+          "status": "Completed",
+          "waktu": "2026-11-18T20:00:00+07:00"
+        },
+        {
+          "tahap": "Claim Validation",
+          "status": "Completed",
+          "waktu": "2026-11-19T09:00:00+07:00"
+        },
+        {
+          "tahap": "Claim Approval",
+          "status": "In Progress",
+          "waktu": "2026-11-20T11:30:00+07:00"
+        },
+        {
+          "tahap": "Surat Perintah Kerja (SPK)",
+          "status": "Pending",
+          "waktu": null
+        },
+        {
+          "tahap": "Workshop Progress",
+          "status": "Pending",
+          "waktu": null
+        },
+        {
+          "tahap": "Workshop Finish",
+          "status": "Pending",
+          "waktu": null
+        },
+        {
+          "tahap": "Close Claim",
+          "status": "Pending",
+          "waktu": null
+        }
+      ]
+    },
+    {
+      "nomorKlaim": "CLM-2026-1004",
+      "customerId": "CUST-0001",
+      "status": "Close",
+      "tahapSaatIni": "Close Claim",
+      "tanggalPengajuan": "2026-10-04T09:00:00+07:00",
+      "catatanValidator": null,
+      "kendaraan": {
+        "id": "v1",
+        "merekModel": "Toyota Avanza",
+        "nomorPolisi": "B 1234 KZ",
+        "tahun": 2022,
+        "warna": "Hitam",
+        "nomorRangka": null,
+        "nomorMesin": null,
+        "statusKepemilikan": "Pribadi",
+        "nomorPolis": "1234567890"
+      },
+      "laporanKejadian": {
+        "waktuKejadian": "2026-10-04T08:00:00+07:00",
+        "lokasi": "Jl. Pahlawan Seribu, Tangerang Selatan",
+        "latitude": null,
+        "longitude": null,
+        "jenisKejadian": "Ditabrak",
+        "pihakKetiga": true,
+        "kronologi": "Ditabrak motor dari samping kanan."
+      },
+      "kerusakan": [
+        {
+          "area": "Samping Kanan",
+          "komponen": "Pintu",
+          "kondisi": "Penyok",
+          "foto": []
+        }
+      ],
+      "wilayahBengkel": "Tangerang Selatan",
+      "bengkel": {
+        "nama": "Bengkel AutoCare BSD",
+        "alamat": "Jl. Pahlawan Seribu, BSD City, Tangerang Selatan"
+      },
+      "dokumen": [],
+      "timeline": [
+        {
+          "tahap": "Claim Report",
+          "status": "Completed",
+          "waktu": "2026-10-04T09:00:00+07:00"
+        },
+        {
+          "tahap": "Claim Validation",
+          "status": "Completed",
+          "waktu": "2026-10-04T14:00:00+07:00"
+        },
+        {
+          "tahap": "Claim Approval",
+          "status": "Completed",
+          "waktu": "2026-10-05T10:00:00+07:00"
+        },
+        {
+          "tahap": "Surat Perintah Kerja (SPK)",
+          "status": "Completed",
+          "waktu": "2026-10-05T15:00:00+07:00"
+        },
+        {
+          "tahap": "Workshop Progress",
+          "status": "Completed",
+          "waktu": "2026-10-07T08:00:00+07:00"
+        },
+        {
+          "tahap": "Workshop Finish",
+          "status": "Completed",
+          "waktu": "2026-10-12T16:00:00+07:00"
+        },
+        {
+          "tahap": "Close Claim",
+          "status": "Completed",
+          "waktu": "2026-10-13T10:00:00+07:00"
+        }
+      ]
+    },
+    {
+      "nomorKlaim": "CLM-2026-0905",
+      "customerId": "CUST-0001",
+      "status": "Rejected",
+      "tahapSaatIni": "Claim Validation",
+      "tanggalPengajuan": "2026-09-09T23:00:00+07:00",
+      "catatanValidator": "Kerusakan tidak termasuk dalam cakupan polis.",
+      "kendaraan": {
+        "id": "v1",
+        "merekModel": "Toyota Avanza",
+        "nomorPolisi": "B 1234 KZ",
+        "tahun": 2022,
+        "warna": "Hitam",
+        "nomorRangka": null,
+        "nomorMesin": null,
+        "statusKepemilikan": "Pribadi",
+        "nomorPolis": "1234567890"
+      },
+      "laporanKejadian": {
+        "waktuKejadian": "2026-09-09T22:00:00+07:00",
+        "lokasi": "Jl. Raya Bogor KM 20, Jakarta Timur",
+        "latitude": null,
+        "longitude": null,
+        "jenisKejadian": "Dicuri/Hilang",
+        "pihakKetiga": false,
+        "kronologi": "Spion kiri hilang saat parkir."
+      },
+      "kerusakan": [
+        {
+          "area": "Samping Kiri",
+          "komponen": "Pintu",
+          "kondisi": "Lepas",
+          "foto": []
+        }
+      ],
+      "wilayahBengkel": "Jakarta Selatan",
+      "bengkel": {
+        "nama": "Bengkel Mitra Pancoran",
+        "alamat": "Jl. Pasar Minggu No. 21, Pancoran"
+      },
+      "dokumen": [],
+      "timeline": [
+        {
+          "tahap": "Claim Report",
+          "status": "Completed",
+          "waktu": "2026-09-09T23:00:00+07:00"
+        },
+        {
+          "tahap": "Claim Validation",
+          "status": "Rejected",
+          "waktu": "2026-09-10T10:00:00+07:00"
+        },
+        {
+          "tahap": "Claim Approval",
+          "status": "Pending",
+          "waktu": null
+        },
+        {
+          "tahap": "Surat Perintah Kerja (SPK)",
+          "status": "Pending",
+          "waktu": null
+        },
+        {
+          "tahap": "Workshop Progress",
+          "status": "Pending",
+          "waktu": null
+        },
+        {
+          "tahap": "Workshop Finish",
+          "status": "Pending",
+          "waktu": null
+        },
+        {
+          "tahap": "Close Claim",
+          "status": "Pending",
+          "waktu": null
+        }
+      ]
+    }
+  ]
+}

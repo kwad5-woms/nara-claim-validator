@@ -1,8 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { DEMO_USER, INITIAL_CLAIMS, PIC_REJECT_NOTE } from '../data/mockData';
 
-const STORAGE_KEY = 'eclaim_validator_portal_state_v4';
-const LEGACY_STORAGE_KEY = 'eclaim_validator_portal_state_v3';
+const STORAGE_KEY = 'eclaim_validator_portal_state_v5';
+const LEGACY_STORAGE_KEYS = [
+  'eclaim_validator_portal_state_v4',
+  'eclaim_validator_portal_state_v3',
+];
 
 const PortalContext = createContext(null);
 
@@ -40,16 +43,18 @@ function loadInitialState() {
       }
     }
 
-    const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (legacyRaw) {
-      const legacy = JSON.parse(legacyRaw);
-      localStorage.removeItem(LEGACY_STORAGE_KEY);
-      if (legacy) {
-        return {
-          isAuthenticated: legacy.isAuthenticated ?? false,
-          rememberMe: legacy.rememberMe ?? true,
-          claims: mergeWithInitialClaims(legacy.claims),
-        };
+    for (const legacyKey of LEGACY_STORAGE_KEYS) {
+      const legacyRaw = localStorage.getItem(legacyKey);
+      if (legacyRaw) {
+        const legacy = JSON.parse(legacyRaw);
+        LEGACY_STORAGE_KEYS.forEach((key) => localStorage.removeItem(key));
+        if (legacy) {
+          return {
+            isAuthenticated: legacy.isAuthenticated ?? false,
+            rememberMe: legacy.rememberMe ?? true,
+            claims: INITIAL_CLAIMS,
+          };
+        }
       }
     }
   } catch {

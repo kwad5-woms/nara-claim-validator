@@ -1,4 +1,5 @@
 import { assets } from '../assets';
+import mobileMockData from './mobileMockData.json';
 
 export const DEMO_USER = {
   name: 'Ayu Wulandari',
@@ -33,7 +34,216 @@ export const LEAD_TIME_BUCKETS = [
   { key: 'gt_3_day', label: '> 3 Day' },
 ];
 
-export const INITIAL_CLAIMS = [
+export const MOBILE_MASTER_DATA = mobileMockData.masterData;
+export const MOBILE_CUSTOMER = mobileMockData.customer;
+
+const MONTHS_SHORT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
+
+const MONTHS_FULL = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+];
+
+function parseIsoParts(iso) {
+  if (!iso || typeof iso !== 'string') return null;
+  const match = iso.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if (!match) return null;
+  return {
+    year: match[1],
+    monthIdx: Number(match[2]) - 1,
+    day: match[3],
+    hour: match[4],
+    minute: match[5],
+  };
+}
+
+function formatDateShort(iso) {
+  const p = parseIsoParts(iso);
+  if (!p) return '—';
+  return `${p.day} ${MONTHS_SHORT[p.monthIdx]} ${p.year}`;
+}
+
+function formatDateFull(iso) {
+  const p = parseIsoParts(iso);
+  if (!p) return '—';
+  return `${p.day} ${MONTHS_FULL[p.monthIdx]} ${p.year}`;
+}
+
+function formatDateTimeWib(iso) {
+  const p = parseIsoParts(iso);
+  if (!p) return '—';
+  return `${p.day} ${MONTHS_FULL[p.monthIdx]} ${p.year} · ${p.hour}.${p.minute} WIB`;
+}
+
+function formatPhone(rawPhone) {
+  if (!rawPhone) return '—';
+  const digits = String(rawPhone).replace(/\D/g, '');
+  if (digits.length === 12) {
+    return `${digits.slice(0, 4)} ${digits.slice(4, 8)} ${digits.slice(8)}`;
+  }
+  return rawPhone;
+}
+
+function computeLeadTimeBucket(startIso, endIso) {
+  if (!startIso || !endIso) return 'same_day';
+  const start = new Date(startIso).getTime();
+  const end = new Date(endIso).getTime();
+  if (Number.isNaN(start) || Number.isNaN(end)) return 'same_day';
+  const diffDays = Math.floor((end - start) / (1000 * 60 * 60 * 24));
+  if (diffDays <= 0) return 'same_day';
+  if (diffDays === 1) return '1_day';
+  if (diffDays === 2) return '2_day';
+  if (diffDays === 3) return '3_day';
+  return 'gt_3_day';
+}
+
+function mapMobileClaim(item, customer) {
+  const suffix = item.nomorKlaim.split('-').pop() || '0000';
+  const timeline = Array.isArray(item.timeline) ? item.timeline : [];
+  const validationStep = timeline.find((t) => t.tahap === 'Claim Validation');
+  const spkStep = timeline.find((t) => t.tahap === 'Surat Perintah Kerja (SPK)');
+
+  let status = 'IN PROGRESS';
+  let validationResult = null;
+  let validatedDate = '—';
+  let spkSent = false;
+  let spkSentAt = null;
+
+  if (item.status === 'Revise') {
+    status = 'CUSTOMER REVISE';
+  } else if (item.status === 'Rejected') {
+    status = 'NOT VALID';
+    validationResult = 'NOT VALID';
+    validatedDate = formatDateFull(validationStep?.waktu || item.tanggalPengajuan);
+  } else if (item.status === 'Close') {
+    status = 'APPROVED';
+    validationResult = 'VALID';
+    validatedDate = formatDateFull(validationStep?.waktu || item.tanggalPengajuan);
+    spkSent = spkStep?.status === 'Completed';
+    spkSentAt = spkSent ? formatDateFull(spkStep?.waktu) : null;
+  } else if (
+    item.status === 'In Progress' &&
+    item.tahapSaatIni === 'Claim Approval'
+  ) {
+    status = 'VALID';
+    validationResult = 'VALID';
+    validatedDate = formatDateFull(validationStep?.waktu || item.tanggalPengajuan);
+  } else {
+    status = 'IN PROGRESS';
+  }
+
+  const damages = (item.kerusakan || []).map((dmg, idx) => ({
+    id: `dmg-${suffix}-${idx + 1}`,
+    title: `Kerusakan #${idx + 1}`,
+    report: dmg.area,
+    component: dmg.komponen,
+    condition: dmg.kondisi,
+    photoUrl:
+      Array.isArray(dmg.foto) && dmg.foto.length > 0
+        ? dmg.foto[0]
+        : assets.damagePhoto,
+  }));
+
+  const damageSummary = damages
+    .map((d) => `${d.report} (${d.component} - ${d.condition})`)
+    .join(', ');
+  const affectedComponents = [
+    ...new Set(damages.map((d) => d.component)),
+  ].join(' · ');
+
+  const lat = item.laporanKejadian?.latitude;
+  const lng = item.laporanKejadian?.longitude;
+  const gpsCoordinates =
+    typeof lat === 'number' && typeof lng === 'number'
+      ? `${lat < 0 ? `−${Math.abs(lat).toFixed(5)}` : lat.toFixed(5)}, ${lng.toFixed(5)}`
+      : '—';
+
+  const leadTimeBucket = computeLeadTimeBucket(
+    item.tanggalPengajuan,
+    validationStep?.waktu || item.tanggalPengajuan
+  );
+
+  return {
+    id: item.nomorKlaim,
+    spkNumber: `SPK-2026-${suffix}`,
+    applicantName: customer?.namaLengkap || 'Pemohon',
+    phone: formatPhone(customer?.nomorTelepon),
+    policyNumber: item.kendaraan?.nomorPolis || '—',
+    vehicle: item.kendaraan?.merekModel || '—',
+    vehicleYearColor:
+      item.kendaraan?.tahun && item.kendaraan?.warna
+        ? `${item.kendaraan.tahun} / ${item.kendaraan.warna}`
+        : '—',
+    plateNumber: item.kendaraan?.nomorPolisi || '—',
+    submittedDateShort: formatDateShort(item.tanggalPengajuan),
+    submittedDateFull: formatDateFull(item.tanggalPengajuan),
+    incidentTime: formatDateTimeWib(item.laporanKejadian?.waktuKejadian),
+    incidentType: item.laporanKejadian?.jenisKejadian || 'Kecelakaan',
+    incidentLocation: item.laporanKejadian?.lokasi || '—',
+    gpsCoordinates,
+    chronology: item.laporanKejadian?.kronologi || '—',
+    damageReport: damageSummary || '—',
+    affectedComponents: affectedComponents || '—',
+    vehicleCondition: damages[0]?.condition || '—',
+    damages,
+    workshop: item.bengkel?.nama || '—',
+    workshopAddress: item.bengkel?.alamat || '—',
+    workshopSubtitle: item.wilayahBengkel
+      ? `Bengkel rekanan · ${item.wilayahBengkel}`
+      : 'Bengkel rekanan asuransi',
+    status,
+    leadTimeBucket,
+    validationResult,
+    validatedDate,
+    remarks:
+      item.catatanValidator ||
+      (status === 'VALID' || status === 'APPROVED'
+        ? 'Dokumen lengkap dan sesuai.'
+        : '—'),
+    spkSent,
+    spkSentAt,
+    photoUrl: damages[0]?.photoUrl || assets.damagePhoto,
+    documents: {
+      stnk: { title: 'STNK', code: `STNK-${suffix}`, fileUrl: assets.docStnk },
+      sim: { title: 'SIM', code: `SIM-A-${suffix}`, fileUrl: assets.docSim },
+      police: {
+        title: 'Surat kepolisian',
+        code: `LP-2026-${suffix}`,
+        fileUrl: assets.docPolice,
+      },
+    },
+    timeline,
+  };
+}
+
+const MOBILE_CLAIMS = mobileMockData.claims.map((item) =>
+  mapMobileClaim(item, mobileMockData.customer)
+);
+
+const EXISTING_SAMPLE_CLAIMS = [
   {
     id: 'CLM-2026-1049',
     spkNumber: 'SPK-2026-1049',
@@ -46,20 +256,21 @@ export const INITIAL_CLAIMS = [
     submittedDateShort: '22 Agu 2026',
     submittedDateFull: '22 Agustus 2026',
     incidentTime: '22 Agustus 2026 · 08.15 WIB',
-    incidentType: 'Kecelakaan',
+    incidentType: 'Ditabrak',
     incidentLocation: 'Jl. Rasuna Said, Kuningan, Jakarta Selatan',
     gpsCoordinates: '−6.22150, 106.83210',
     chronology:
       'Kendaraan terserempet angkutan umum saat berbelok di persimpangan Kuningan sehingga beberapa panel sisi kiri mengalami goresan dan penyok.',
-    damageReport: 'Samping Kiri (Bumper - Penyok), Depan (Lampu - Pecah), Samping Kiri (Velg - Baret)',
-    affectedComponents: 'Bumper · Lampu · Velg',
+    damageReport:
+      'Samping Kiri (Pintu - Penyok), Depan (Lampu - Pecah), Samping Kiri (Velg - Baret)',
+    affectedComponents: 'Pintu · Lampu · Velg',
     vehicleCondition: 'Penyok',
     damages: [
       {
         id: 'dmg-1049-1',
         title: 'Kerusakan #1',
         report: 'Samping Kiri',
-        component: 'Bumper',
+        component: 'Pintu',
         condition: 'Penyok',
         photoUrl: assets.damagePhoto,
       },
@@ -80,9 +291,9 @@ export const INITIAL_CLAIMS = [
         photoUrl: assets.damagePhoto,
       },
     ],
-    workshop: 'AutoCare Fatmawati',
-    workshopAddress: 'Jl. RS. Fatmawati Raya No. 48, Jakarta Selatan',
-    workshopSubtitle: 'Bengkel rekanan asuransi',
+    workshop: 'Bengkel AutoCare Cilandak',
+    workshopAddress: 'Jl. TB Simatupang No. 8, Cilandak',
+    workshopSubtitle: 'Bengkel rekanan · Jakarta Selatan',
     status: 'NEW',
     leadTimeBucket: 'same_day',
     validationResult: null,
@@ -94,7 +305,11 @@ export const INITIAL_CLAIMS = [
     documents: {
       stnk: { title: 'STNK', code: 'STNK-1049', fileUrl: assets.docStnk },
       sim: { title: 'SIM', code: 'SIM-A-1049', fileUrl: assets.docSim },
-      police: { title: 'Surat kepolisian', code: 'LP-2026-1049', fileUrl: assets.docPolice },
+      police: {
+        title: 'Surat kepolisian',
+        code: 'LP-2026-1049',
+        fileUrl: assets.docPolice,
+      },
     },
   },
   {
@@ -109,20 +324,20 @@ export const INITIAL_CLAIMS = [
     submittedDateShort: '22 Agu 2026',
     submittedDateFull: '22 Agustus 2026',
     incidentTime: '21 Agustus 2026 · 20.40 WIB',
-    incidentType: 'Kecelakaan',
+    incidentType: 'Tergelincir',
     incidentLocation: 'Jl. Boulevard Barat, Kelapa Gading, Jakarta Utara',
     gpsCoordinates: '−6.15380, 106.89240',
     chronology:
-      'Kendaraan menyenggol separator parkir saat hujan lebat sehingga fender kanan dan velg depan kanan tergores.',
-    damageReport: 'Samping Kanan (Bumper - Penyok), Samping Kanan (Velg - Baret)',
-    affectedComponents: 'Bumper · Velg',
+      'Kendaraan menyenggol separator parkir saat hujan lebat sehingga pintu kanan dan velg depan kanan tergores.',
+    damageReport: 'Samping Kanan (Pintu - Penyok), Samping Kanan (Velg - Baret)',
+    affectedComponents: 'Pintu · Velg',
     vehicleCondition: 'Penyok',
     damages: [
       {
         id: 'dmg-1048-1',
         title: 'Kerusakan #1',
         report: 'Samping Kanan',
-        component: 'Bumper',
+        component: 'Pintu',
         condition: 'Penyok',
         photoUrl: assets.damagePhoto,
       },
@@ -135,11 +350,11 @@ export const INITIAL_CLAIMS = [
         photoUrl: assets.damagePhoto,
       },
     ],
-    workshop: 'Mitra Mobil Pusat',
-    workshopAddress: 'Jl. Gunung Sahari Raya No. 12, Jakarta Pusat',
-    workshopSubtitle: 'Bengkel rekanan asuransi',
+    workshop: 'Bengkel AutoCare Sudirman',
+    workshopAddress: 'Jl. Jend. Sudirman No. 45, Jakarta Pusat',
+    workshopSubtitle: 'Bengkel rekanan · Jakarta Pusat',
     status: 'NEW',
-    leadTimeBucket: '1_day',
+    leadTimeBucket: '2_day',
     validationResult: null,
     validatedDate: '—',
     remarks: '—',
@@ -149,7 +364,11 @@ export const INITIAL_CLAIMS = [
     documents: {
       stnk: { title: 'STNK', code: 'STNK-1048', fileUrl: assets.docStnk },
       sim: { title: 'SIM', code: 'SIM-A-1048', fileUrl: assets.docSim },
-      police: { title: 'Surat kepolisian', code: 'LP-2026-1048', fileUrl: assets.docPolice },
+      police: {
+        title: 'Surat kepolisian',
+        code: 'LP-2026-1048',
+        fileUrl: assets.docPolice,
+      },
     },
   },
   {
@@ -164,7 +383,7 @@ export const INITIAL_CLAIMS = [
     submittedDateShort: '21 Agu 2026',
     submittedDateFull: '21 Agustus 2026',
     incidentTime: '20 Agustus 2026 · 15.10 WIB',
-    incidentType: 'Kecelakaan',
+    incidentType: 'Ditabrak',
     incidentLocation: 'Jl. Panjang, Kebon Jeruk, Jakarta Barat',
     gpsCoordinates: '−6.19120, 106.76890',
     chronology:
@@ -190,351 +409,25 @@ export const INITIAL_CLAIMS = [
         photoUrl: assets.damagePhoto,
       },
     ],
-    workshop: 'Bengkel Prima Kencana',
-    workshopAddress: 'Jl. Panjang Arteri Kelapa Dua No. 27, Jakarta Barat',
-    workshopSubtitle: 'Bengkel rekanan asuransi',
+    workshop: 'Bengkel Mitra Alam Sutera',
+    workshopAddress: 'Jl. Alam Sutera Boulevard No. 3, Tangerang Selatan',
+    workshopSubtitle: 'Bengkel rekanan · Tangerang Selatan',
     status: 'REVISE',
     leadTimeBucket: '3_day',
     validationResult: null,
     validatedDate: '—',
-    remarks: 'PIC: Tambahkan foto close-up dudukan sensor parkir belakang.',
+    remarks: 'PIC: Tambahkan foto close-up bagian bumper belakang.',
     spkSent: false,
     spkSentAt: null,
     photoUrl: assets.damagePhoto,
     documents: {
       stnk: { title: 'STNK', code: 'STNK-1047', fileUrl: assets.docStnk },
       sim: { title: 'SIM', code: 'SIM-A-1047', fileUrl: assets.docSim },
-      police: { title: 'Surat kepolisian', code: 'LP-2026-1047', fileUrl: assets.docPolice },
-    },
-  },
-  {
-    id: 'CLM-2026-1046',
-    spkNumber: 'SPK-2026-1046',
-    applicantName: 'Putri Wulansari',
-    phone: '0812 0000 1046',
-    policyNumber: 'POL-26-38146',
-    vehicle: 'Mazda CX-5 Elite',
-    vehicleYearColor: '2023 / Abu-abu',
-    plateNumber: 'B 2771 PTW',
-    submittedDateShort: '21 Agu 2026',
-    submittedDateFull: '21 Agustus 2026',
-    incidentTime: '20 Agustus 2026 · 10.25 WIB',
-    incidentType: 'Kecelakaan',
-    incidentLocation: 'Jl. Panglima Polim, Kebayoran Baru, Jakarta Selatan',
-    gpsCoordinates: '−6.25040, 106.79810',
-    chronology:
-      'Pintu tengah dan belakang kanan tersenggol kendaraan boks saat melintas di jalan sempit.',
-    damageReport: 'Samping Kanan (Bumper - Baret), Atap (Pintu - Penyok)',
-    affectedComponents: 'Bumper · Pintu',
-    vehicleCondition: 'Baret',
-    damages: [
-      {
-        id: 'dmg-1046-1',
-        title: 'Kerusakan #1',
-        report: 'Samping Kanan',
-        component: 'Bumper',
-        condition: 'Baret',
-        photoUrl: assets.damagePhoto,
+      police: {
+        title: 'Surat kepolisian',
+        code: 'LP-2026-1047',
+        fileUrl: assets.docPolice,
       },
-      {
-        id: 'dmg-1046-2',
-        title: 'Kerusakan #2',
-        report: 'Atap',
-        component: 'Pintu',
-        condition: 'Penyok',
-        photoUrl: assets.damagePhoto,
-      },
-    ],
-    workshop: 'AutoCare Kemang',
-    workshopAddress: 'Jl. Kemang Raya No. 88, Jakarta Selatan',
-    workshopSubtitle: 'Bengkel rekanan asuransi',
-    status: 'NEW',
-    leadTimeBucket: '2_day',
-    validationResult: null,
-    validatedDate: '—',
-    remarks: '—',
-    spkSent: false,
-    spkSentAt: null,
-    photoUrl: assets.damagePhoto,
-    documents: {
-      stnk: { title: 'STNK', code: 'STNK-1046', fileUrl: assets.docStnk },
-      sim: { title: 'SIM', code: 'SIM-A-1046', fileUrl: assets.docSim },
-      police: { title: 'Surat kepolisian', code: 'LP-2026-1046', fileUrl: assets.docPolice },
-    },
-  },
-  {
-    id: 'CLM-2026-1045',
-    spkNumber: 'SPK-2026-1045',
-    applicantName: 'Fajar Nugroho',
-    phone: '0812 0000 1045',
-    policyNumber: 'POL-26-38145',
-    vehicle: 'Toyota Innova Zenix',
-    vehicleYearColor: '2024 / Silver',
-    plateNumber: 'B 8821 KLM',
-    submittedDateShort: '22 Agu 2026',
-    submittedDateFull: '22 Agustus 2026',
-    incidentTime: '21 Agustus 2026 · 19.10 WIB',
-    incidentType: 'Kecelakaan',
-    incidentLocation: 'Jl. Gatot Subroto, Jakarta Selatan',
-    gpsCoordinates: '−6.23140, 106.82410',
-    chronology:
-      'Spion kiri dan pintu depan kiri tersenggol pengendara motor saat macet.',
-    damageReport: 'Samping Kiri (Lampu - Pecah), Samping Kiri (Bumper - Baret)',
-    affectedComponents: 'Lampu · Bumper',
-    vehicleCondition: 'Pecah',
-    damages: [
-      {
-        id: 'dmg-1045-1',
-        title: 'Kerusakan #1',
-        report: 'Samping Kiri',
-        component: 'Lampu',
-        condition: 'Pecah',
-        photoUrl: assets.damagePhoto,
-      },
-      {
-        id: 'dmg-1045-2',
-        title: 'Kerusakan #2',
-        report: 'Samping Kiri',
-        component: 'Bumper',
-        condition: 'Baret',
-        photoUrl: assets.damagePhoto,
-      },
-    ],
-    workshop: 'AutoCare Fatmawati',
-    workshopAddress: 'Jl. RS. Fatmawati Raya No. 48, Jakarta Selatan',
-    workshopSubtitle: 'Bengkel rekanan asuransi',
-    status: 'NEW',
-    leadTimeBucket: '1_day',
-    validationResult: null,
-    validatedDate: '—',
-    remarks: '—',
-    spkSent: false,
-    spkSentAt: null,
-    photoUrl: assets.damagePhoto,
-    documents: {
-      stnk: { title: 'STNK', code: 'STNK-1045', fileUrl: assets.docStnk },
-      sim: { title: 'SIM', code: 'SIM-A-1045', fileUrl: assets.docSim },
-      police: { title: 'Surat kepolisian', code: 'LP-2026-1045', fileUrl: assets.docPolice },
-    },
-  },
-  {
-    id: 'CLM-2026-1042',
-    spkNumber: 'SPK-2026-1042',
-    applicantName: 'Raka Pratama',
-    phone: '0812 0000 1042',
-    policyNumber: 'POL-26-38142',
-    vehicle: 'Toyota Avanza 1.5 G',
-    vehicleYearColor: '2022 / Hitam',
-    plateNumber: 'B 1742 KZA',
-    submittedDateShort: '22 Agu 2026',
-    submittedDateFull: '22 Agustus 2026',
-    incidentTime: '21 Agustus 2026 · 16.20 WIB',
-    incidentType: 'Kecelakaan',
-    incidentLocation: 'Jl. TB Simatupang, Jakarta Selatan',
-    gpsCoordinates: '−6.29410, 106.81930',
-    chronology:
-      'Kendaraan terserempet saat berpindah jalur di tengah lalu lintas padat.',
-    damageReport: 'Samping Kiri (Bumper - Penyok), Samping Kiri (Ban - Lepas)',
-    affectedComponents: 'Bumper · Ban',
-    vehicleCondition: 'Penyok',
-    damages: [
-      {
-        id: 'dmg-1042-1',
-        title: 'Kerusakan #1',
-        report: 'Samping Kiri',
-        component: 'Bumper',
-        condition: 'Penyok',
-        photoUrl: assets.damagePhoto,
-      },
-      {
-        id: 'dmg-1042-2',
-        title: 'Kerusakan #2',
-        report: 'Samping Kiri',
-        component: 'Ban',
-        condition: 'Lepas',
-        photoUrl: assets.damagePhoto,
-      },
-    ],
-    workshop: 'AutoCare Fatmawati',
-    workshopAddress: 'Jl. RS. Fatmawati Raya No. 48, Jakarta Selatan',
-    workshopSubtitle: 'Bengkel rekanan asuransi',
-    status: 'NEW',
-    leadTimeBucket: 'same_day',
-    validationResult: null,
-    validatedDate: '—',
-    remarks: '—',
-    spkSent: false,
-    spkSentAt: null,
-    photoUrl: assets.damagePhoto,
-    documents: {
-      stnk: { title: 'STNK', code: 'STNK-1042', fileUrl: assets.docStnk },
-      sim: { title: 'SIM', code: 'SIM-A-1042', fileUrl: assets.docSim },
-      police: { title: 'Surat kepolisian', code: 'LP-2026-1042', fileUrl: assets.docPolice },
-    },
-  },
-  {
-    id: 'CLM-2026-1041',
-    spkNumber: 'SPK-2026-1041',
-    applicantName: 'Nadia Putri',
-    phone: '0812 0000 1041',
-    policyNumber: 'POL-26-38141',
-    vehicle: 'Honda Brio Satya',
-    vehicleYearColor: '2023 / Kuning',
-    plateNumber: 'B 2911 PND',
-    submittedDateShort: '21 Agu 2026',
-    submittedDateFull: '21 Agustus 2026',
-    incidentTime: '20 Agustus 2026 · 14.05 WIB',
-    incidentType: 'Kecelakaan',
-    incidentLocation: 'Jl. Kemang Raya, Jakarta Selatan',
-    gpsCoordinates: '−6.26072, 106.81340',
-    chronology:
-      'Bumper depan dan sisi kiri tersenggol kendaraan lain saat keluar dari area parkir.',
-    damageReport: 'Samping Kiri (Bumper - Baret), Depan (Velg - Penyok)',
-    affectedComponents: 'Bumper · Velg',
-    vehicleCondition: 'Baret',
-    damages: [
-      {
-        id: 'dmg-1041-1',
-        title: 'Kerusakan #1',
-        report: 'Samping Kiri',
-        component: 'Bumper',
-        condition: 'Baret',
-        photoUrl: assets.damagePhoto,
-      },
-      {
-        id: 'dmg-1041-2',
-        title: 'Kerusakan #2',
-        report: 'Depan',
-        component: 'Velg',
-        condition: 'Penyok',
-        photoUrl: assets.damagePhoto,
-      },
-    ],
-    workshop: 'AutoCare Kemang',
-    workshopAddress: 'Jl. Kemang Raya No. 88, Jakarta Selatan',
-    workshopSubtitle: 'Bengkel rekanan asuransi',
-    status: 'REVISE',
-    leadTimeBucket: '2_day',
-    validationResult: null,
-    validatedDate: '—',
-    remarks: 'PIC: Mohon perjelas foto kerusakan sisi kiri.',
-    spkSent: false,
-    spkSentAt: null,
-    photoUrl: assets.damagePhoto,
-    documents: {
-      stnk: { title: 'STNK', code: 'STNK-1041', fileUrl: assets.docStnk },
-      sim: { title: 'SIM', code: 'SIM-A-1041', fileUrl: assets.docSim },
-      police: { title: 'Surat kepolisian', code: 'LP-2026-1041', fileUrl: assets.docPolice },
-    },
-  },
-  {
-    id: 'CLM-2026-1044',
-    spkNumber: 'SPK-2026-1044',
-    applicantName: 'Dewi Anggraini',
-    phone: '0812 0000 1044',
-    policyNumber: 'POL-26-38144',
-    vehicle: 'Honda HR-V SE',
-    vehicleYearColor: '2023 / Putih',
-    plateNumber: 'B 1945 DWA',
-    submittedDateShort: '20 Agu 2026',
-    submittedDateFull: '20 Agustus 2026',
-    incidentTime: '19 Agustus 2026 · 11.40 WIB',
-    incidentType: 'Kecelakaan',
-    incidentLocation: 'Jl. Antasari, Jakarta Selatan',
-    gpsCoordinates: '−6.26510, 106.80840',
-    chronology:
-      'Bumper belakang terserempet kendaraan lain saat antre di gerbang tol.',
-    damageReport: 'Belakang (Bumper - Baret), Belakang (Lampu - Pecah)',
-    affectedComponents: 'Bumper · Lampu',
-    vehicleCondition: 'Baret',
-    damages: [
-      {
-        id: 'dmg-1044-1',
-        title: 'Kerusakan #1',
-        report: 'Belakang',
-        component: 'Bumper',
-        condition: 'Baret',
-        photoUrl: assets.damagePhoto,
-      },
-      {
-        id: 'dmg-1044-2',
-        title: 'Kerusakan #2',
-        report: 'Belakang',
-        component: 'Lampu',
-        condition: 'Pecah',
-        photoUrl: assets.damagePhoto,
-      },
-    ],
-    workshop: 'AutoCare Kemang',
-    workshopAddress: 'Jl. Kemang Raya No. 88, Jakarta Selatan',
-    workshopSubtitle: 'Bengkel rekanan asuransi',
-    status: 'CUSTOMER REVISE',
-    leadTimeBucket: '3_day',
-    validationResult: null,
-    validatedDate: '—',
-    remarks: 'Menunggu pemohon mengunggah ulang foto STNK yang lebih jelas.',
-    spkSent: false,
-    spkSentAt: null,
-    photoUrl: assets.damagePhoto,
-    documents: {
-      stnk: { title: 'STNK', code: 'STNK-1044', fileUrl: assets.docStnk },
-      sim: { title: 'SIM', code: 'SIM-A-1044', fileUrl: assets.docSim },
-      police: { title: 'Surat kepolisian', code: 'LP-2026-1044', fileUrl: assets.docPolice },
-    },
-  },
-  {
-    id: 'CLM-2026-1040',
-    spkNumber: 'SPK-2026-1040',
-    applicantName: 'Bima Santoso',
-    phone: '0812 0000 1040',
-    policyNumber: 'POL-26-38140',
-    vehicle: 'Daihatsu Xenia',
-    vehicleYearColor: '2022 / Silver',
-    plateNumber: 'B 1068 SYA',
-    submittedDateShort: '20 Agu 2026',
-    submittedDateFull: '20 Agustus 2026',
-    incidentTime: '19 Agustus 2026 · 09.45 WIB',
-    incidentType: 'Kecelakaan',
-    incidentLocation: 'Jl. Jenderal Sudirman, Jakarta Pusat',
-    gpsCoordinates: '−6.21462, 106.82059',
-    chronology:
-      'Kendaraan di depan mengerem mendadak sehingga bumper depan mengalami benturan ringan.',
-    damageReport: 'Depan (Bumper - Pecah), Depan (Lampu - Lepas)',
-    affectedComponents: 'Bumper · Lampu',
-    vehicleCondition: 'Pecah',
-    damages: [
-      {
-        id: 'dmg-1040-1',
-        title: 'Kerusakan #1',
-        report: 'Depan',
-        component: 'Bumper',
-        condition: 'Pecah',
-        photoUrl: assets.damagePhoto,
-      },
-      {
-        id: 'dmg-1040-2',
-        title: 'Kerusakan #2',
-        report: 'Depan',
-        component: 'Lampu',
-        condition: 'Lepas',
-        photoUrl: assets.damagePhoto,
-      },
-    ],
-    workshop: 'Mitra Mobil Pusat',
-    workshopAddress: 'Jl. Gunung Sahari Raya No. 12, Jakarta Pusat',
-    workshopSubtitle: 'Bengkel rekanan asuransi',
-    status: 'IN PROGRESS',
-    leadTimeBucket: '1_day',
-    validationResult: null,
-    validatedDate: '—',
-    remarks: '—',
-    spkSent: false,
-    spkSentAt: null,
-    photoUrl: assets.damagePhoto,
-    documents: {
-      stnk: { title: 'STNK', code: 'STNK-1040', fileUrl: assets.docStnk },
-      sim: { title: 'SIM', code: 'SIM-A-1040', fileUrl: assets.docSim },
-      police: { title: 'Surat kepolisian', code: 'LP-2026-1040', fileUrl: assets.docPolice },
     },
   },
   {
@@ -549,27 +442,27 @@ export const INITIAL_CLAIMS = [
     submittedDateShort: '18 Agu 2026',
     submittedDateFull: '18 Agustus 2026',
     incidentTime: '17 Agustus 2026 · 17.30 WIB',
-    incidentType: 'Kecelakaan',
+    incidentType: 'Menabrak',
     incidentLocation: 'Jl. Iskandar Muda, Jakarta Selatan',
     gpsCoordinates: '−6.24420, 106.78390',
     chronology:
       'Kendaraan menyenggol tiang pembatas saat bermanuver di persimpangan sempit.',
-    damageReport: 'Samping Kanan (Bumper - Penyok)',
-    affectedComponents: 'Bumper',
+    damageReport: 'Samping Kanan (Pintu - Penyok)',
+    affectedComponents: 'Pintu',
     vehicleCondition: 'Penyok',
     damages: [
       {
         id: 'dmg-1038-1',
         title: 'Kerusakan #1',
         report: 'Samping Kanan',
-        component: 'Bumper',
+        component: 'Pintu',
         condition: 'Penyok',
         photoUrl: assets.damagePhoto,
       },
     ],
-    workshop: 'Bengkel Prima Kencana',
-    workshopAddress: 'Jl. Panjang Arteri Kelapa Dua No. 27, Jakarta Barat',
-    workshopSubtitle: 'Bengkel rekanan asuransi',
+    workshop: 'Bengkel Mitra Pancoran',
+    workshopAddress: 'Jl. Pasar Minggu No. 21, Pancoran',
+    workshopSubtitle: 'Bengkel rekanan · Jakarta Selatan',
     status: 'APPROVED',
     leadTimeBucket: '2_day',
     validationResult: 'VALID',
@@ -581,7 +474,11 @@ export const INITIAL_CLAIMS = [
     documents: {
       stnk: { title: 'STNK', code: 'STNK-1038', fileUrl: assets.docStnk },
       sim: { title: 'SIM', code: 'SIM-A-1038', fileUrl: assets.docSim },
-      police: { title: 'Surat kepolisian', code: 'LP-2026-1038', fileUrl: assets.docPolice },
+      police: {
+        title: 'Surat kepolisian',
+        code: 'LP-2026-1038',
+        fileUrl: assets.docPolice,
+      },
     },
   },
   {
@@ -596,11 +493,11 @@ export const INITIAL_CLAIMS = [
     submittedDateShort: '18 Agu 2026',
     submittedDateFull: '18 Agustus 2026',
     incidentTime: '17 Agustus 2026 · 13.15 WIB',
-    incidentType: 'Kecelakaan',
+    incidentType: 'Menabrak',
     incidentLocation: 'Jl. MT Haryono, Jakarta Timur',
     gpsCoordinates: '−6.24310, 106.86850',
     chronology:
-      'Kap mesin dan lampu depan kanan terbentur pembatas jalur saat hujan deras.',
+      'Bumper depan dan lampu depan kanan terbentur pembatas jalur saat hujan deras.',
     damageReport: 'Depan (Lampu - Pecah), Depan (Bumper - Penyok)',
     affectedComponents: 'Lampu · Bumper',
     vehicleCondition: 'Pecah',
@@ -622,13 +519,13 @@ export const INITIAL_CLAIMS = [
         photoUrl: assets.damagePhoto,
       },
     ],
-    workshop: 'Mitra Mobil Timur',
-    workshopAddress: 'Jl. Kalimalang Raya No. 105, Jakarta Timur',
-    workshopSubtitle: 'Bengkel rekanan asuransi',
+    workshop: 'Bengkel Mitra Kemayoran',
+    workshopAddress: 'Jl. Benyamin Sueb No. 12, Kemayoran',
+    workshopSubtitle: 'Bengkel rekanan · Jakarta Pusat',
     status: 'APPROVED',
-    leadTimeBucket: 'same_day',
+    leadTimeBucket: 'gt_3_day',
     validationResult: 'VALID',
-    validatedDate: '19 Agustus 2026',
+    validatedDate: '22 Agustus 2026',
     remarks: 'Seluruh bukti kerusakan dan polis terverifikasi.',
     spkSent: false,
     spkSentAt: null,
@@ -636,65 +533,31 @@ export const INITIAL_CLAIMS = [
     documents: {
       stnk: { title: 'STNK', code: 'STNK-1037', fileUrl: assets.docStnk },
       sim: { title: 'SIM', code: 'SIM-A-1037', fileUrl: assets.docSim },
-      police: { title: 'Surat kepolisian', code: 'LP-2026-1037', fileUrl: assets.docPolice },
-    },
-  },
-  {
-    id: 'CLM-2026-1036',
-    spkNumber: 'SPK-2026-1036',
-    applicantName: 'Dimas Saputra',
-    phone: '0812 0000 1036',
-    policyNumber: 'POL-26-38136',
-    vehicle: 'Mitsubishi Xpander',
-    vehicleYearColor: '2022 / Abu-abu',
-    plateNumber: 'B 4054 DAS',
-    submittedDateShort: '17 Agu 2026',
-    submittedDateFull: '17 Agustus 2026',
-    incidentTime: '16 Agustus 2026 · 11.15 WIB',
-    incidentType: 'Kecelakaan',
-    incidentLocation: 'Jl. Kalimalang Raya, Jakarta Timur',
-    gpsCoordinates: '−6.24715, 106.91240',
-    chronology:
-      'Bagian pintu bagasi belakang terkena benturan saat mundur di area basement.',
-    damageReport: 'Belakang (Bumper - Penyok), Belakang (Lampu - Baret)',
-    affectedComponents: 'Bumper · Lampu',
-    vehicleCondition: 'Penyok',
-    damages: [
-      {
-        id: 'dmg-1036-1',
-        title: 'Kerusakan #1',
-        report: 'Belakang',
-        component: 'Bumper',
-        condition: 'Penyok',
-        photoUrl: assets.damagePhoto,
+      police: {
+        title: 'Surat kepolisian',
+        code: 'LP-2026-1037',
+        fileUrl: assets.docPolice,
       },
-      {
-        id: 'dmg-1036-2',
-        title: 'Kerusakan #2',
-        report: 'Belakang',
-        component: 'Lampu',
-        condition: 'Baret',
-        photoUrl: assets.damagePhoto,
-      },
-    ],
-    workshop: 'Mitra Mobil Timur',
-    workshopAddress: 'Jl. Kalimalang Raya No. 105, Jakarta Timur',
-    workshopSubtitle: 'Bengkel rekanan asuransi',
-    status: 'NOT VALID',
-    leadTimeBucket: 'gt_3_day',
-    validationResult: 'NOT VALID',
-    validatedDate: '19 Agustus 2026',
-    remarks: 'Nomor polisi pada foto tidak sesuai STNK.',
-    spkSent: false,
-    spkSentAt: null,
-    photoUrl: assets.damagePhoto,
-    documents: {
-      stnk: { title: 'STNK', code: 'STNK-1036', fileUrl: assets.docStnk },
-      sim: { title: 'SIM', code: 'SIM-A-1036', fileUrl: assets.docSim },
-      police: { title: 'Surat kepolisian', code: 'LP-2026-1036', fileUrl: assets.docPolice },
     },
   },
 ];
+
+const mobileClaimIds = new Set(MOBILE_CLAIMS.map((c) => c.id.toLowerCase()));
+const mobileApplicantNames = new Set(
+  MOBILE_CLAIMS.map((c) => c.applicantName.trim().toLowerCase())
+);
+const mobilePlates = new Set(
+  MOBILE_CLAIMS.map((c) => c.plateNumber.trim().toLowerCase())
+);
+
+const DEDUPED_EXISTING_CLAIMS = EXISTING_SAMPLE_CLAIMS.filter(
+  (c) =>
+    !mobileClaimIds.has(c.id.toLowerCase()) &&
+    !mobileApplicantNames.has(c.applicantName.trim().toLowerCase()) &&
+    !mobilePlates.has(c.plateNumber.trim().toLowerCase())
+);
+
+export const INITIAL_CLAIMS = [...MOBILE_CLAIMS, ...DEDUPED_EXISTING_CLAIMS];
 
 export const STATUS_TONE = {
   NEW: '#0866f5',
