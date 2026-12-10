@@ -179,7 +179,7 @@ export default function DetailClaimPage() {
 
             <div>
               <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
-                Kronologi
+                Kronologi Kejadian
               </p>
               <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
                 {claim.chronology}
@@ -199,33 +199,40 @@ export default function DetailClaimPage() {
               Pratinjau dokumen yang dilampirkan.
             </p>
             <div className="mt-[10px] flex flex-col gap-[7px]">
-              {DOC_LIST.map((doc) => (
-                <button
-                  key={doc.key}
-                  type="button"
-                  onClick={() =>
-                    openModal('document', { claimId: claim.id, docKey: doc.key })
-                  }
-                  className="flex h-[48px] w-full cursor-pointer items-center rounded-[7px] border border-[#e4eaf2] bg-[#f7f9fc] px-[7px] text-left hover:border-[#c8d8ee] hover:bg-[#eff5fe]"
-                >
-                  <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[6px] bg-[#e9f2ff]">
-                    <img alt="" src={assets.docFile} className="size-[17px]" />
-                  </span>
-                  <span className="ml-[10px] min-w-0 flex-1">
-                    <span className="block text-[12px] font-semibold leading-[17px] text-[#111d32]">
-                      {doc.label}
+              {DOC_LIST.map((doc) => {
+                const docData = claim.documents?.[doc.key];
+                const isPdf =
+                  typeof docData?.fileUrl === 'string' &&
+                  /\.pdf(\?|$)/i.test(docData.fileUrl);
+
+                return (
+                  <button
+                    key={doc.key}
+                    type="button"
+                    onClick={() =>
+                      openModal('document', { claimId: claim.id, docKey: doc.key })
+                    }
+                    className="flex h-[48px] w-full cursor-pointer items-center rounded-[7px] border border-[#e4eaf2] bg-[#f7f9fc] px-[7px] text-left hover:border-[#c8d8ee] hover:bg-[#eff5fe]"
+                  >
+                    <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[6px] bg-[#e9f2ff]">
+                      <img alt="" src={assets.docFile} className="size-[17px]" />
                     </span>
-                    <span className="block text-[10px] font-normal leading-[14px] text-[#65758b]">
-                      PDF · Lampiran simulasi
+                    <span className="ml-[10px] min-w-0 flex-1">
+                      <span className="block text-[12px] font-semibold leading-[17px] text-[#111d32]">
+                        {doc.label}
+                      </span>
+                      <span className="block text-[10px] font-normal leading-[14px] text-[#65758b]">
+                        {isPdf ? 'PDF' : 'JPG'} · Dokumen terunggah
+                      </span>
                     </span>
-                  </span>
-                  <img
-                    alt=""
-                    src={assets.docView}
-                    className="mr-[7px] size-[18px] shrink-0"
-                  />
-                </button>
-              ))}
+                    <img
+                      alt=""
+                      src={assets.docView}
+                      className="mr-[7px] size-[18px] shrink-0"
+                    />
+                  </button>
+                );
+              })}
             </div>
           </section>
 
@@ -266,7 +273,7 @@ export default function DetailClaimPage() {
               </span>
             </div>
             <p className="mt-[3px] text-[12px] font-normal leading-[17px] text-[#53637a]">
-              Tinjau setiap laporan kerusakan, komponen terdampak, kondisi kendaraan, dan bukti foto pendukung.
+              Tinjau setiap area kerusakan, bagian, kondisi, dan bukti foto pendukung.
             </p>
           </div>
         </div>
@@ -306,7 +313,7 @@ export default function DetailClaimPage() {
               <div className="flex flex-1 flex-col justify-between gap-[12px] p-[14px]">
                 <div>
                   <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
-                    Kerusakan yang dilaporkan
+                    Area Kerusakan
                   </p>
                   <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
                     {dmg.report}
@@ -316,7 +323,7 @@ export default function DetailClaimPage() {
                 <div className="grid grid-cols-2 gap-[12px] border-t border-[#e4eaf2] pt-[10px]">
                   <div>
                     <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
-                      Komponen terdampak
+                      Bagian
                     </p>
                     <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
                       {dmg.component}
@@ -324,7 +331,7 @@ export default function DetailClaimPage() {
                   </div>
                   <div>
                     <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
-                      Kondisi kendaraan
+                      Kondisi
                     </p>
                     <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
                       {dmg.condition}

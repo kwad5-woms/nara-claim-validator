@@ -68,6 +68,10 @@ import modalCross from './figma/e0b9017183a962fc.svg';
 
 import damagePhoto from './figma/6b28759480a0cb15.png';
 import brandLogo from './figma/Logo.png';
+import logoSamping from './figma/Logo Samping.png';
+import docStnk from './docs/stnk-sample.jpg';
+import docSim from './docs/sim-sample.jpg';
+import docPolice from './docs/surat-kepolisian-sample.jpg';
 
 export const assets = {
   logoFrame,
@@ -129,4 +133,8 @@ export const assets = {
   modalCross,
   damagePhoto,
   brandLogo,
+  logoSamping,
+  docStnk,
+  docSim,
+  docPolice,
 };

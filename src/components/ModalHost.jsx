@@ -3,8 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { assets } from '../assets';
 import { usePortal } from '../context/PortalContext';
 import { PIC_REJECT_NOTE, REMARK_PRESETS, REVISE_PRESETS } from '../data/mockData';
+import SpkWordPreview, { downloadSpkAsWord } from './SpkWordPreview';
 
-function ModalBackdrop({ onClose, children, maxWidth = 'max-w-[540px]' }) {
+function ModalBackdrop({
+  onClose,
+  children,
+  maxWidth = 'max-w-[540px]',
+  panelClassName = 'p-[23px]',
+}) {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
@@ -21,9 +27,55 @@ function ModalBackdrop({ onClose, children, maxWidth = 'max-w-[540px]' }) {
       }}
     >
       <div
-        className={`relative w-full ${maxWidth} rounded-[14px] border border-[#e4eaf2] bg-white p-[23px] shadow-xl`}
+        className={`relative w-full ${maxWidth} rounded-[14px] border border-[#e4eaf2] bg-white shadow-xl ${panelClassName}`}
       >
         {children}
+      </div>
+    </div>
+  );
+}
+
+function DocumentLightbox({ onClose, title, fileUrl }) {
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
+  const isPdf = typeof fileUrl === 'string' && /\.pdf(\?|$)/i.test(fileUrl);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a1730]/75 p-[24px]"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="relative flex max-h-[90vh] max-w-[90vw] items-center justify-center">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Tutup"
+          className="absolute -top-[14px] -right-[14px] z-10 flex size-[36px] cursor-pointer items-center justify-center rounded-full border border-[#e4eaf2] bg-white text-[#111d32] shadow-md hover:bg-[#f0f4f9]"
+        >
+          <img alt="" src={assets.modalCross} className="size-[16px]" />
+        </button>
+
+        {isPdf ? (
+          <iframe
+            title={title}
+            src={fileUrl}
+            className="h-[85vh] w-[min(900px,88vw)] rounded-[10px] bg-white shadow-2xl"
+          />
+        ) : (
+          <img
+            alt={title}
+            src={fileUrl}
+            className="max-h-[85vh] max-w-[88vw] rounded-[10px] bg-white object-contain shadow-2xl"
+          />
+        )}
       </div>
     </div>
   );
@@ -316,7 +368,9 @@ export default function ModalHost() {
     const photoTitle = damageItem?.title
       ? `Pratinjau foto · ${damageItem.title}`
       : 'Pratinjau foto';
-    const photoCaption = damageItem?.report || claim.damageReport;
+    const photoCaption = damageItem
+      ? `Area Kerusakan: ${damageItem.report} · Bagian: ${damageItem.component} · Kondisi: ${damageItem.condition}`
+      : claim.damageReport;
 
     return (
       <ModalBackdrop onClose={closeModal} maxWidth="max-w-[706px]">
@@ -326,7 +380,7 @@ export default function ModalHost() {
         </h2>
         <p className="mt-[3px] text-[12px] font-normal leading-[17px] text-[#53637a]">
           {damageItem
-            ? `${damageItem.component} · ${damageItem.condition}`
+            ? `${damageItem.report} · ${damageItem.component} · ${damageItem.condition}`
             : 'Bukti visual kerusakan · Foto simulasi'}
         </p>
 
@@ -354,92 +408,24 @@ export default function ModalHost() {
     );
   }
 
-  /* 6. Document Preview Modal */
+  /* 6. Document Preview Lightbox */
   if (type === 'document') {
     const docKey = payload?.docKey || 'stnk';
-    const doc = claim.documents?.[docKey] || {
-      title: 'STNK',
-      code: `DOC-${claim.id.slice(-4)}`,
+    const fallbackDocs = {
+      stnk: { title: 'STNK', fileUrl: assets.docStnk },
+      sim: { title: 'SIM', fileUrl: assets.docSim },
+      police: { title: 'Surat kepolisian', fileUrl: assets.docPolice },
     };
+    const fallback = fallbackDocs[docKey] || fallbackDocs.stnk;
+    const doc = claim.documents?.[docKey] || fallback;
+    const fileUrl = doc.fileUrl || fallback.fileUrl;
 
     return (
-      <ModalBackdrop onClose={closeModal} maxWidth="max-w-[610px]">
-        <CloseButton onClose={closeModal} useIcon />
-        <h2 className="text-[22px] font-bold leading-[30px] text-[#111d32]">
-          Pratinjau dokumen
-        </h2>
-        <p className="mt-[3px] text-[12px] font-normal leading-[17px] text-[#53637a]">
-          Lampiran simulasi · Bukan dokumen resmi
-        </p>
-
-        <div className="mt-[14px] rounded-[8px] border border-[#e4eaf2] bg-[#f5f8fc] px-[19px] pt-[17px] pb-[20px]">
-          <h3 className="text-[24px] font-bold leading-[33px] text-[#111d32]">
-            {doc.title}
-          </h3>
-          <p className="mt-[2px] text-[12px] font-medium leading-[17px] text-[#53637a]">
-            {doc.code}
-          </p>
-
-          <div className="my-[16px] h-px bg-[#e4eaf2]" />
-
-          <div className="grid grid-cols-1 gap-x-[24px] gap-y-[18px] sm:grid-cols-2">
-            <div>
-              <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
-                Nama pemohon
-              </p>
-              <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
-                {claim.applicantName}
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
-                Nomor polis
-              </p>
-              <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
-                {claim.policyNumber}
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
-                Nomor polisi
-              </p>
-              <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
-                {claim.plateNumber}
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
-                Kendaraan
-              </p>
-              <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
-                {claim.vehicle}
-              </p>
-            </div>
-            <div className="sm:col-span-2">
-              <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
-                Nomor referensi klaim
-              </p>
-              <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
-                {claim.id}
-              </p>
-            </div>
-          </div>
-
-          <p className="mt-[28px] text-[10px] font-bold leading-[14px] tracking-[1.2px] text-[#0756c9]">
-            DATA DUMMY UNTUK UJI PROTOTIPE
-          </p>
-        </div>
-
-        <div className="mt-[18px] flex justify-end">
-          <button
-            type="button"
-            onClick={closeModal}
-            className="h-[38px] min-w-[91px] cursor-pointer rounded-[7px] border border-[#e4eaf2] bg-white px-[14px] text-[12px] font-semibold leading-[17px] text-[#0756c9] hover:bg-[#f5f8fd]"
-          >
-            Tutup
-          </button>
-        </div>
-      </ModalBackdrop>
+      <DocumentLightbox
+        onClose={closeModal}
+        title={doc.title || fallback.title}
+        fileUrl={fileUrl}
+      />
     );
   }
 
@@ -773,112 +759,85 @@ export default function ModalHost() {
     );
   }
 
-  /* 10. SPK Preview Modal */
+  /* 10. SPK Preview Modal (Word Document Format) */
   if (type === 'spk') {
     return (
-      <ModalBackdrop onClose={closeModal} maxWidth="max-w-[720px]">
-        <CloseButton onClose={closeModal} useIcon />
-        <h2 className="text-[22px] font-bold leading-[30px] text-[#111d32]">
-          Pratinjau SPK
-        </h2>
-        <p className="mt-[3px] text-[12px] font-normal leading-[17px] text-[#53637a]">
-          Periksa dokumen sebelum mengirim ke bengkel rekanan.
-        </p>
-
-        <div className="mt-[16px] rounded-[8px] border border-[#e4eaf2] bg-white px-[22px] pt-[23px] pb-[20px]">
-          <p className="text-[11px] font-bold leading-[15px] tracking-[1.25px] text-[#0756c9]">
-            NARAMOB &nbsp;&nbsp;/&nbsp;&nbsp; SURAT PERINTAH KERJA
-          </p>
-          <p className="mt-[9px] text-[26px] font-bold leading-[36px] text-[#111d32]">
-            {claim.spkNumber}
-          </p>
-          <p className="mt-[2px] text-[12px] font-medium leading-[17px] text-[#53637a]">
-            {claim.id}
-          </p>
-
-          <div className="my-[14px] h-px bg-[#e4eaf2]" />
-
-          <div className="grid grid-cols-1 gap-x-[24px] gap-y-[16px] sm:grid-cols-2">
+      <ModalBackdrop
+        onClose={closeModal}
+        maxWidth="max-w-[860px]"
+        panelClassName="flex max-h-[92vh] flex-col overflow-hidden p-0"
+      >
+        {/* Word-style Viewer Top Bar */}
+        <div className="flex shrink-0 items-center justify-between border-b border-[#e4eaf2] bg-white px-[20px] py-[14px]">
+          <div className="flex items-center gap-[12px]">
+            <span className="flex size-[36px] shrink-0 items-center justify-center rounded-[8px] bg-[#185abd] text-[15px] font-bold text-white">
+              W
+            </span>
             <div>
-              <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
-                Pemohon
-              </p>
-              <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
-                {claim.applicantName}
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
-                Tanggal validasi
-              </p>
-              <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
-                {claim.validatedDate}
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
-                Kendaraan
-              </p>
-              <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
-                {claim.vehicle}
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
-                Nomor polisi
-              </p>
-              <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
-                {claim.plateNumber}
-              </p>
-            </div>
-            <div className="sm:col-span-2">
-              <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
-                Bengkel tujuan
-              </p>
-              <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
-                {claim.workshop}
-              </p>
-            </div>
-            <div className="sm:col-span-2">
-              <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
-                Lingkup pekerjaan
-              </p>
-              <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
-                {claim.damageReport}
-              </p>
-            </div>
-            <div className="sm:col-span-2">
-              <p className="text-[10px] font-semibold leading-[14px] text-[#65758b]">
-                Komponen
-              </p>
-              <p className="mt-[3px] text-[12px] font-medium leading-[17px] text-[#111d32]">
-                {claim.affectedComponents}
+              <h2 className="text-[16px] font-bold leading-[22px] text-[#111d32]">
+                {claim.spkNumber}.docx
+              </h2>
+              <p className="text-[11px] font-normal leading-[15px] text-[#53637a]">
+                Pratinjau Dokumen Word · Surat Perintah Kerja ({claim.id})
               </p>
             </div>
           </div>
 
-          <p className="mt-[26px] text-[10px] font-bold leading-[14px] text-[#65758b]">
-            DOKUMEN SIMULASI &nbsp;&nbsp;/&nbsp;&nbsp; TIDAK BERLAKU SEBAGAI SPK
-            RESMI
-          </p>
-        </div>
-
-        <div className="mt-[20px] flex justify-end gap-[13px]">
           <button
             type="button"
             onClick={closeModal}
-            className="h-[38px] min-w-[90px] cursor-pointer rounded-[7px] border border-[#e4eaf2] bg-white px-[14px] text-[12px] font-semibold leading-[17px] text-[#0756c9] hover:bg-[#f5f8fd]"
+            aria-label="Tutup"
+            className="flex h-[34px] w-[36px] cursor-pointer items-center justify-center rounded-[7px] bg-[#f0f4f9] text-[#53637a] hover:bg-[#e3eaf3]"
           >
-            Tutup
+            <img alt="" src={assets.modalCross} className="size-[16px]" />
           </button>
+        </div>
+
+        {/* Scrollable Word Page Canvas */}
+        <div className="flex-1 overflow-y-auto bg-[#e6ecf4] px-[16px] py-[20px] sm:px-[28px] sm:py-[28px]">
+          <SpkWordPreview claim={claim} />
+        </div>
+
+        {/* Viewer Footer Actions */}
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-[12px] border-t border-[#e4eaf2] bg-white px-[20px] py-[14px]">
           <button
             type="button"
-            onClick={() => openModal('sendSpk', { claimIds: [claim.id] })}
-            className="inline-flex h-[38px] min-w-[146px] cursor-pointer items-center justify-center gap-[8px] rounded-[7px] bg-[#0866f5] px-[14px] text-[12px] font-semibold leading-[17px] text-white hover:bg-[#0756c9]"
+            onClick={() => downloadSpkAsWord(claim)}
+            className="inline-flex h-[38px] cursor-pointer items-center justify-center gap-[8px] rounded-[7px] border border-[#bfd3f2] bg-[#edf4ff] px-[14px] text-[12px] font-semibold leading-[17px] text-[#0756c9] hover:bg-[#dfecff]"
           >
-            <SendIcon className="size-[15px]" />
-            <span>Kirim SPK</span>
+            <svg
+              className="size-[15px]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Unduh Word (.doc)</span>
           </button>
+
+          <div className="flex items-center gap-[10px]">
+            <button
+              type="button"
+              onClick={closeModal}
+              className="h-[38px] min-w-[90px] cursor-pointer rounded-[7px] border border-[#e4eaf2] bg-white px-[14px] text-[12px] font-semibold leading-[17px] text-[#0756c9] hover:bg-[#f5f8fd]"
+            >
+              Tutup
+            </button>
+            <button
+              type="button"
+              onClick={() => openModal('sendSpk', { claimIds: [claim.id] })}
+              className="inline-flex h-[38px] min-w-[146px] cursor-pointer items-center justify-center gap-[8px] rounded-[7px] bg-[#0866f5] px-[14px] text-[12px] font-semibold leading-[17px] text-white hover:bg-[#0756c9]"
+            >
+              <SendIcon className="size-[15px]" />
+              <span>Kirim SPK</span>
+            </button>
+          </div>
         </div>
       </ModalBackdrop>
     );

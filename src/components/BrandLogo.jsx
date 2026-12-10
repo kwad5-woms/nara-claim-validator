@@ -2,22 +2,17 @@ import { assets } from '../assets';
 
 export default function BrandLogo() {
   return (
-    <div className="flex items-center gap-[11px] select-none">
-      <div className="flex size-[42px] shrink-0 items-center justify-center overflow-hidden rounded-[9px] border border-[#e5ebf3] bg-white p-[2px]">
+    <div className="flex flex-col items-start select-none">
+      <div className="flex h-[38px] w-[160px] items-center overflow-hidden">
         <img
           alt="NARAMOB"
-          src={assets.brandLogo}
-          className="size-full object-contain"
+          src={assets.logoSamping}
+          className="-ml-[11px] w-[180px] max-w-none object-contain"
         />
       </div>
-      <div className="flex flex-col">
-        <span className="text-[20px] font-bold leading-[24px] tracking-[0.02em] text-[#111d32]">
-          NARAMOB
-        </span>
-        <span className="mt-[1px] text-[9px] font-bold leading-[13px] tracking-[1.15px] text-[#64748b] uppercase">
-          VALIDATOR PORTAL
-        </span>
-      </div>
+      <span className="-mt-[4px] ml-[53px] text-[9px] font-bold leading-[12px] tracking-[0.75px] text-[#64748b] uppercase">
+        VALIDATOR PORTAL
+      </span>
     </div>
   );
 }

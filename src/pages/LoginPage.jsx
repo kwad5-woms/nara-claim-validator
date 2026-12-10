@@ -19,18 +19,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-full flex-col items-center justify-between bg-white px-[24px] py-[40px] sm:py-[52px]">
-      {/* Top Brand Logo Centered */}
-      <div className="flex w-full max-w-[460px] justify-start">
-        <BrandLogo />
-      </div>
-
+    <div className="flex min-h-screen w-full flex-col items-center justify-between bg-[#f5f6f8] px-[24px] py-[40px] sm:py-[52px]">
       {/* Centered White Login Form Section */}
-      <div className="my-auto w-full max-w-[460px] rounded-[12px] border border-black bg-white p-[24px] sm:p-[36px]">
-        <p className="text-[11px] font-bold leading-[15px] tracking-[1.6px] text-[#0756c9]">
-          PORTAL VALIDATOR
-        </p>
-        <h1 className="mt-[12px] text-[36px] font-bold leading-[48px] text-[#111d32] sm:text-[41px] sm:leading-[56px]">
+      <div className="my-auto w-full max-w-[460px] rounded-[14px] border border-[#dfe1e5] bg-white p-[28px] shadow-[0_1px_3px_rgba(16,24,40,0.04)] sm:p-[36px]">
+        <BrandLogo />
+        <h1 className="mt-[20px] text-[36px] font-bold leading-[48px] text-[#111d32] sm:text-[41px] sm:leading-[56px]">
           Selamat datang
         </h1>
         <p className="mt-[4px] text-[15px] leading-[21px] text-[#53637a]">

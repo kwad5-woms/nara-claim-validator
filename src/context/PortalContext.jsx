@@ -1,17 +1,56 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { DEMO_USER, INITIAL_CLAIMS, PIC_REJECT_NOTE } from '../data/mockData';
 
-const STORAGE_KEY = 'eclaim_validator_portal_state_v3';
+const STORAGE_KEY = 'eclaim_validator_portal_state_v4';
+const LEGACY_STORAGE_KEY = 'eclaim_validator_portal_state_v3';
 
 const PortalContext = createContext(null);
+
+function mergeWithInitialClaims(savedClaims) {
+  if (!Array.isArray(savedClaims)) return INITIAL_CLAIMS;
+  const savedById = new Map(savedClaims.map((c) => [c.id, c]));
+  return INITIAL_CLAIMS.map((base) => {
+    const prev = savedById.get(base.id);
+    if (!prev) return base;
+    return {
+      ...base,
+      status: prev.status ?? base.status,
+      validationResult:
+        prev.validationResult !== undefined
+          ? prev.validationResult
+          : base.validationResult,
+      validatedDate: prev.validatedDate ?? base.validatedDate,
+      remarks: prev.remarks ?? base.remarks,
+      spkSent: prev.spkSent ?? base.spkSent,
+      spkSentAt: prev.spkSentAt ?? base.spkSentAt,
+    };
+  });
+}
 
 function loadInitialState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (parsed && Array.isArray(parsed.claims)) {
-      return parsed;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.claims)) {
+        return {
+          ...parsed,
+          claims: mergeWithInitialClaims(parsed.claims),
+        };
+      }
+    }
+
+    const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (legacyRaw) {
+      const legacy = JSON.parse(legacyRaw);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      if (legacy) {
+        return {
+          isAuthenticated: legacy.isAuthenticated ?? false,
+          rememberMe: legacy.rememberMe ?? true,
+          claims: mergeWithInitialClaims(legacy.claims),
+        };
+      }
     }
   } catch {
     // Ignore storage read errors
