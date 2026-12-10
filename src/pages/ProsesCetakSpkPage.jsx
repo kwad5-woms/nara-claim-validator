@@ -166,7 +166,7 @@ export default function ProsesCetakSpkPage() {
                     )}
                   </button>
                 </th>
-                <th className="font-bold">ID KLAIM</th>
+                <th className="font-bold">NO. KLAIM</th>
                 <th className="font-bold">PEMOHON</th>
                 <th className="font-bold">BENGKEL TUJUAN</th>
                 <th className="font-bold">TGL. VALIDASI</th>

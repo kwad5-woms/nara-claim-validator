@@ -146,7 +146,7 @@ export default function TugasBaruPage() {
           <table className="w-full min-w-[900px] border-collapse text-left">
             <thead>
               <tr className="h-[39px] bg-[#f1f5fa] text-[10px] font-bold leading-[13px] tracking-[0.65px] text-[#506079]">
-                <th className="pl-[20px] font-bold">ID KLAIM</th>
+                <th className="pl-[20px] font-bold">NO. KLAIM</th>
                 <th className="font-bold">PEMOHON</th>
                 <th className="font-bold">KENDARAAN</th>
                 <th className="font-bold">TGL. PENGAJUAN</th>
