@@ -1,8 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { DEMO_USER, INITIAL_CLAIMS, PIC_REJECT_NOTE } from '../data/mockData';
 
-const STORAGE_KEY = 'eclaim_validator_portal_state_v5';
+const STORAGE_KEY = 'eclaim_validator_portal_state_v8';
 const LEGACY_STORAGE_KEYS = [
+  'eclaim_validator_portal_state_v7',
+  'eclaim_validator_portal_state_v6',
+  'eclaim_validator_portal_state_v5',
   'eclaim_validator_portal_state_v4',
   'eclaim_validator_portal_state_v3',
 ];
